@@ -6912,14 +6912,40 @@ app.get('/:lang/biblia/:path', (req, res, next) => {
     .send(hit.guide ? renderTranslatedStudyGuidePage(req.params.lang, hit.book, hit.n) : hit.n ? renderTranslatedChapterPage(req.params.lang, hit.book, hit.n) : renderTranslatedBookPage(req.params.lang, hit.book));
 });
 // Public Bible study pages built from public/study (see content/bible.js).
+// Counts people who arrive from a YouTube video (scripts/2026-11-28-video-visits.sql).
+// Path, campaign, referring host, Cloudflare country, bot flag. No IP, no full user agent.
+const VIDEO_BOT_UA = /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|curl|wget|python|node-fetch|headless|playwright|lighthouse/i;
+function logVideoVisit(req, campaign) {
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) return;
+  let referer = null;
+  try { referer = req.headers.referer ? new URL(req.headers.referer).host.slice(0, 120) : null; } catch { /* bad header */ }
+  const cc = String(req.headers['cf-ipcountry'] ?? '').toUpperCase();
+  fetch(`${SUPABASE_URL}/rest/v1/video_visits`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_SERVICE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify({
+      path: req.path.slice(0, 200),
+      campaign: campaign ? String(campaign).slice(0, 80) : null,
+      referer,
+      country: /^[A-Z]{2}$/.test(cc) ? cc : null,
+      is_bot: VIDEO_BOT_UA.test(String(req.headers['user-agent'] ?? '')) || !req.headers['user-agent'],
+    }),
+  }).then((r) => { if (!r.ok) console.error('[kinwove] video_visits insert failed:', r.status); },
+          (e) => console.error('[kinwove] video_visits insert failed:', e?.message));
+}
+const fromYouTube = (req) => req.query.utm_source === 'youtube' || /(^|\.)youtube\.com$|(^|\.)youtu\.be$/i.test((() => { try { return new URL(req.headers.referer).host; } catch { return ''; } })());
+
 // Question Shorts: /prayer, /doubts ... -> the answer page (list in content/bible.js).
 app.get(/^\/[a-zA-Z]+\/?$/, (req, res, next) => {
   const to = resolveQuestionLink(req.path);
-  return to ? res.redirect(302, to) : next();
+  if (!to) return next();
+  logVideoVisit(req, `q-${req.path.replace(/\//g, '').toLowerCase()}`);
+  return res.redirect(302, to);
 });
 // Short links shown in videos: /romans8 -> that chapter's study guide.
 app.get(/^\/[1-3]?[a-zA-Z]+\d{1,3}\/?$/, (req, res, next) => {
   const to = resolveShortLink(req.path);
+  if (to) logVideoVisit(req, new URL(to).searchParams.get('utm_campaign'));
   return to ? res.redirect(302, to) : next();
 });
 app.get('/videos/small-group-bible-study', (_req, res) => {
@@ -6931,6 +6957,8 @@ app.get('/bible', (_req, res) => {
 app.get('/bible/:path', (req, res, next) => {
   const hit = resolveBiblePath(String(req.params.path).toLowerCase());
   if (!hit) return next();
+  // A short link's redirect lands here with utm_source=youtube too; it was already counted.
+  if (fromYouTube(req) && req.query.utm_medium !== 'short') logVideoVisit(req, req.query.utm_campaign ?? null);
   res.set('Cache-Control', 'public, max-age=3600').type('html')
     .send(hit.guide ? renderStudyGuidePage(hit.book, hit.n) : hit.n ? renderChapterPage(hit.book, hit.n) : renderBookPage(hit.book));
 });
