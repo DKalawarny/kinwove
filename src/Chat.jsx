@@ -2337,10 +2337,7 @@ export default function Chat({
                 animation: micListening ? 'micPulse 1.2s ease-in-out infinite' : 'none',
               }}
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 1a4 4 0 0 1 4 4v6a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4z"/>
-                <path d="M19 10a7 7 0 0 1-14 0H3a9 9 0 0 0 8 8.94V22h2v-3.06A9 9 0 0 0 21 10z"/>
-              </svg>
+              <span aria-hidden="true" style={{ fontSize: 19, lineHeight: 1 }}>🎙️</span>
             </button>
           )}
           <button
