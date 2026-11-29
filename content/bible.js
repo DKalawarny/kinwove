@@ -392,6 +392,24 @@ export function renderSmallGroupVideoPage() {
 // clickable link, so the address has to be one a person can remember and type. Goes to the
 // chapter's study guide (or its plain-words note when there is no guide), tagged as YouTube.
 const SHORT_BOOKS = Object.fromEntries(BOOKS.map((b) => [b.slug.replace(/-/g, ''), b]));
+// Question Shorts (Nate asks, Emma answers): kinwove.com/prayer -> the answer page it came from.
+// Posted on YouTube, Instagram, Facebook and TikTok, so the source is "video", not one platform.
+export const QUESTION_LINKS = {
+  prayer: 'does-god-answer-prayer',
+  angry: 'is-it-okay-to-be-angry-at-god',
+  churchhurt: 'what-if-church-hurt-you',
+  goodperson: 'why-do-i-need-jesus-if-im-a-good-person',
+  toofar: 'am-i-too-far-gone-for-god',
+  suffering: 'why-does-god-allow-suffering',
+  unforgivable: 'what-is-the-unforgivable-sin',
+  doubts: 'how-can-i-believe-when-i-have-doubts',
+};
+export function resolveQuestionLink(path) {
+  const m = /^\/?([a-z]+)\/?$/i.exec(String(path ?? ''));
+  const word = m && m[1].toLowerCase();
+  const slug = word && Object.hasOwn(QUESTION_LINKS, word) ? QUESTION_LINKS[word] : null;
+  return slug ? `https://www.kinwove.com/answers/${slug}?utm_source=video&utm_medium=short&utm_campaign=q-${word}` : null;
+}
 export function resolveShortLink(path) {
   const m = /^\/?([1-3]?[a-z]+)(\d{1,3})\/?$/i.exec(String(path ?? ''));
   if (!m) return null;
