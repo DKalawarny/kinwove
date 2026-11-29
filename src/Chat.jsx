@@ -1245,6 +1245,9 @@ export default function Chat({
     }
   }
 
+  // The offer of more sits at the END of an answer, so the chips see both ends.
+  const answerEnds = (t) => (t.length > 700 ? `${t.slice(0, 300)} … ${t.slice(-400)}` : t);
+
   async function fetchSuggestions(msgs) {
     if (msgs.length < 2) return;
     const lastPair = msgs.slice(-2);
@@ -1253,11 +1256,11 @@ export default function Chat({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          system: 'You suggest what the USER might want to ask next — not what the AI would ask the user. Output ONLY a JSON array of exactly 3 short questions written from the user\'s perspective, as if they are typing their next message. Each must be under 10 words, feel natural and curious, and make sense as something a person seeking faith answers would genuinely type. No explanation, no markdown — just the raw JSON array. Example: ["Why did God allow this?","How does this connect to Jesus?","What does the original Hebrew say?"] Write the questions in the same language as the conversation.' +
+          system: 'You suggest what the USER might want to ask next — not what the AI would ask the user. Output ONLY a JSON array of exactly 3 short questions written from the user\'s perspective, as if they are typing their next message. Each must be under 10 words, feel natural and curious, and make sense as something a person seeking faith answers would genuinely type. No explanation, no markdown — just the raw JSON array. Example: ["Why did God allow this?","How does this connect to Jesus?","What does the original Hebrew say?"] Write the questions in the same language as the conversation. If the answer ends by offering more (something it named and held back), make the FIRST question the one that asks for exactly that, in their own words.' +
             (['believer', 'new-faith', 'deeper'].includes(personType)
               ? ' This person already believes. Suggest questions that go deeper into the faith, the text and the wonder of it. Never suggest skeptical challenges to their own belief (nothing like "Isn\'t this just confirmation bias?").'
               : ''),
-          messages: [{ role: 'user', content: lastPair.map((m) => `${m.role === 'user' ? 'Q' : 'A'}: ${m.content.slice(0, 300)}`).join('\n') + '\n\nSuggest 3 questions the user might type next.' }],
+          messages: [{ role: 'user', content: lastPair.map((m) => `${m.role === 'user' ? 'Q' : 'A'}: ${answerEnds(m.content)}`).join('\n') + '\n\nSuggest 3 questions the user might type next.' }],
           personType: 'curious',
           internal: true,
         }),
