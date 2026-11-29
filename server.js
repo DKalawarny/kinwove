@@ -2541,32 +2541,28 @@ function btnHtml(label, url) {
   return `<a href="${url}" style="display:inline-block;background:#B8733A;color:#FDF8F0;text-decoration:none;padding:14px 28px;border-radius:999px;font-size:15px;font-weight:600;margin:24px 0;letter-spacing:0.01em">${label} →</a>`;
 }
 
+// Danny's welcome (28 Nov 2026): leads with "you're part of the start" and the
+// invite, in his words and with his energy; then why he built it; then how to use
+// Ask, including study help (the last two sign-ups both lead group studies). The
+// old line "it doesn't push an opinion" is gone: Ask stands inside the faith.
+// No dashes. Signed Danny. es/pt translations are in WELCOME_I18N below.
 function welcomeEmailHtml(firstName) {
   const ask = (q) =>
     `<a href="https://www.kinwove.com/?q=${encodeURIComponent(q)}" style="display:block;text-decoration:none;color:#2C1810;background:#FDF8F0;border:1px solid #E8D5BB;border-radius:10px;padding:12px 16px;margin-bottom:8px;font-size:15px;line-height:1.5">&rsaquo;&nbsp; ${q}</a>`;
+  const p = (t, mb = 14) => `<p style="font-size:16px;color:#6B5344;line-height:1.75;margin:0 0 ${mb}px">${t}</p>`;
   return emailWrap(`
-    <h1 style="font-size:28px;font-weight:600;margin:0 0 16px;letter-spacing:-0.02em;color:#2C1810">Welcome, ${firstName}.</h1>
-    <p style="font-size:16px;color:#6B5344;line-height:1.75;margin:0 0 14px">
-      I'm Danny — I built kinwove. I made it because I came to faith the slow way, full of questions, and I wanted one place where honest questions get honest answers. No pressure, no agenda.
-    </p>
-    <p style="font-size:16px;color:#6B5344;line-height:1.75;margin:0 0 14px">
-      One thing that makes it different: it doesn't push an opinion or preach at you. It stays grounded in scripture — giving you honest, sourced answers, and telling you plainly where faithful people have long disagreed. You're free to make up your own mind.
-    </p>
-    <p style="font-size:16px;color:#6B5344;line-height:1.75;margin:0 0 14px">
-      The best way to start is simple: <strong>ask it something real.</strong> That's where kinwove comes alive. Try one —
-    </p>
+    <h1 style="font-size:28px;font-weight:600;margin:0 0 16px;letter-spacing:-0.02em;color:#2C1810">Welcome, ${firstName}. You're part of the start.</h1>
+    ${p("We're building something we really hope people will love, and you're here at the beginning. As kinwove grows, so does everything built into it. Every person who joins makes it better for everyone else. So please try it out, and if you know someone who would love it, invite them. Let's build this together and see how many more people we can bring to know Jesus.")}
+    ${p("I'm Danny, and I built kinwove because I came to faith the slow way, full of questions. I wanted one place where you could bring any question about the Bible and get an honest answer, with the verses right there in front of you.")}
+    ${p('Ask it anything, big or small. If you want more on something, just ask for more. If you lead a group or a Bible study, ask for a study plan or discussion questions on any chapter.')}
+    ${p('Try one:', 10)}
     <div style="margin:0 0 20px">
       ${ask('What does the Bible say about anxiety?')}
-      ${ask('Why does God allow suffering?')}
+      ${ask('Help me lead a study on Romans 8')}
       ${ask('How do I even start reading the Bible?')}
     </div>
-    <p style="font-size:16px;color:#6B5344;line-height:1.75;margin:0 0 14px">
-      Whatever you're carrying — faith, doubt, or somewhere in between — bring it here.
-    </p>
-    <p style="font-size:16px;color:#6B5344;line-height:1.75;margin:0 0 20px">
-      There's also a community just beginning here — and you're early, which means you get to help shape what it becomes.
-    </p>
-    <p style="font-size:15px;color:#6B5344;line-height:1.7;margin:0">&mdash; Danny</p>
+    ${p("I'm so glad you're here.", 20)}
+    <p style="font-size:15px;color:#6B5344;line-height:1.7;margin:0">Danny</p>
   `);
 }
 
@@ -2730,26 +2726,31 @@ const withName = (t, n) => (n ? `${t}, ${n}.` : `${t}.`);
 const WELCOME_I18N = {
   es: {
     subject: (n) => (n ? `Te damos la bienvenida a kinwove, ${n} ✦` : 'Te damos la bienvenida a kinwove ✦'),
-    p1: 'Soy Danny, creé kinwove. Lo hice porque llegué a la fe por el camino lento, lleno de preguntas, y quería un lugar donde las preguntas sinceras recibieran respuestas sinceras. Sin presión y sin agenda.',
-    p2: 'Algo que lo hace distinto: no impone una opinión ni te sermonea. Se mantiene en las Escrituras, con respuestas sinceras y con fuentes, y te dice con claridad dónde personas fieles llevan mucho tiempo sin ponerse de acuerdo. Tú decides.',
-    p3: 'La mejor manera de empezar es sencilla: <strong>pregúntale algo real.</strong> Ahí es donde kinwove cobra vida. Prueba una:',
-    asks: ['¿Qué dice la Biblia sobre la ansiedad?', '¿Por qué Dios permite el sufrimiento?', '¿Cómo empiezo a leer la Biblia?'],
-    p4: 'Sea lo que sea que cargues, fe, duda o algo en medio, tráelo aquí.',
+    h1: (n) => (n ? `Hola, ${n}. Eres parte del comienzo.` : 'Hola. Eres parte del comienzo.'),
+    p0: 'Estamos construyendo algo que de verdad esperamos que la gente ame, y tú estás aquí desde el principio. A medida que kinwove crece, crece todo lo que lleva dentro. Cada persona que se une lo hace mejor para todos los demás. Así que pruébalo, y si conoces a alguien a quien le encantaría, invítalo. Construyamos esto juntos y veamos a cuántas personas más podemos ayudar a conocer a Jesús.',
+    p1: 'Soy Danny, y creé kinwove porque llegué a la fe por el camino lento, lleno de preguntas. Quería un lugar donde pudieras traer cualquier pregunta sobre la Biblia y recibir una respuesta sincera, con los versículos ahí mismo, frente a ti.',
+    p2: 'Pregúntale lo que quieras, grande o pequeño. Si quieres más sobre algo, solo pide más. Si diriges un grupo o un estudio bíblico, pide un plan de estudio o preguntas para conversar sobre cualquier capítulo.',
+    p3: 'Prueba una:',
+    asks: ['¿Qué dice la Biblia sobre la ansiedad?', 'Ayúdame a dirigir un estudio de Romanos 8', '¿Cómo empiezo a leer la Biblia?'],
+    p4: 'Me alegra mucho que estés aquí.',
   },
   pt: {
     subject: (n) => (n ? `Boas-vindas ao kinwove, ${n} ✦` : 'Boas-vindas ao kinwove ✦'),
-    p1: 'Aqui é o Danny, eu criei o kinwove. Fiz isso porque cheguei à fé pelo caminho lento, cheio de perguntas, e queria um lugar onde perguntas sinceras recebessem respostas sinceras. Sem pressão e sem segundas intenções.',
-    p2: 'Uma coisa que faz diferença: ele não empurra uma opinião nem prega para você. Ele se mantém nas Escrituras, com respostas sinceras e com fontes, e diz com clareza onde pessoas fiéis discordam há muito tempo. A decisão é sua.',
-    p3: 'O melhor jeito de começar é simples: <strong>pergunte algo real.</strong> É aí que o kinwove ganha vida. Experimente uma:',
-    asks: ['O que a Bíblia diz sobre ansiedade?', 'Por que Deus permite o sofrimento?', 'Como eu começo a ler a Bíblia?'],
-    p4: 'O que quer que você esteja carregando, fé, dúvida ou algo no meio do caminho, traga para cá.',
+    h1: (n) => (n ? `Olá, ${n}. Você faz parte do começo.` : 'Olá. Você faz parte do começo.'),
+    p0: 'Estamos construindo algo que realmente esperamos que as pessoas amem, e você está aqui desde o início. À medida que o kinwove cresce, cresce tudo o que existe dentro dele. Cada pessoa que chega torna tudo melhor para todos os outros. Então experimente, e se você conhece alguém que iria adorar, convide essa pessoa. Vamos construir isso juntos e ver quantas pessoas mais podemos ajudar a conhecer Jesus.',
+    p1: 'Aqui é o Danny, e eu criei o kinwove porque cheguei à fé pelo caminho lento, cheio de perguntas. Eu queria um lugar onde você pudesse trazer qualquer pergunta sobre a Bíblia e receber uma resposta sincera, com os versículos bem ali na sua frente.',
+    p2: 'Pergunte o que quiser, grande ou pequeno. Se quiser mais sobre algo, é só pedir mais. Se você lidera um grupo ou um estudo bíblico, peça um plano de estudo ou perguntas para discussão sobre qualquer capítulo.',
+    p3: 'Experimente uma:',
+    asks: ['O que a Bíblia diz sobre ansiedade?', 'Me ajude a conduzir um estudo de Romanos 8', 'Como eu começo a ler a Bíblia?'],
+    p4: 'Fico muito feliz que você esteja aqui.',
   },
 };
+
 function welcomeEmailHtmlI18n(firstName, lang) {
   const w = WELCOME_I18N[lang];
   const ask = (q) =>
     `<a href="https://www.kinwove.com/?q=${encodeURIComponent(q)}" style="display:block;text-decoration:none;color:#2C1810;background:#FDF8F0;border:1px solid #E8D5BB;border-radius:10px;padding:12px 16px;margin-bottom:8px;font-size:15px;line-height:1.5">&rsaquo;&nbsp; ${q}</a>`;
-  return emailWrap(`${H(hi[lang](firstName))}${P(w.p1)}${P(w.p2)}${P(w.p3)}<div style="margin:0 0 20px">${w.asks.map(ask).join('')}</div>${P(w.p4, true)}${SIGN}`, undefined, lang);
+  return emailWrap(`${H(w.h1(firstName))}${P(w.p0)}${P(w.p1)}${P(w.p2)}${P(w.p3)}<div style="margin:0 0 20px">${w.asks.map(ask).join('')}</div>${P(w.p4, true)}${SIGN}`, undefined, lang);
 }
 
 const INVITE_I18N = {
