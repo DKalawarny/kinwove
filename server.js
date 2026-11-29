@@ -2555,6 +2555,7 @@ function welcomeEmailHtml(firstName) {
     ${p("We're building something we really hope people will love, and you're here at the beginning. As kinwove grows, so does everything built into it. Every person who joins makes it better for everyone else. So please try it out, and if you know someone who would love it, invite them. Let's build this together and see how many more people we can bring to know Jesus.")}
     ${p("I'm Danny, and I built kinwove because I came to faith the slow way, full of questions. I wanted one place where you could bring any question about the Bible and get an honest answer, with the verses right there in front of you.")}
     ${p('Ask it anything, big or small. If you want more on something, just ask for more. If you lead a group or a Bible study, ask for a study plan or discussion questions on any chapter.')}
+    ${p(`If you're a pastor, kinwove can help your whole church too. Turn Sunday's sermon into a week of daily reflections and discussion questions for your people, and give your church its own private space for groups, prayer and care. <a href="https://www.kinwove.com/for-churches" style="color:#A85530;font-weight:600;text-decoration:none">See how it works for churches &rsaquo;</a>`)}
     ${p('Try one:', 10)}
     <div style="margin:0 0 20px">
       ${ask('What does the Bible say about anxiety?')}
@@ -2730,6 +2731,7 @@ const WELCOME_I18N = {
     p0: 'Estamos construyendo algo que de verdad esperamos que la gente ame, y tú estás aquí desde el principio. A medida que kinwove crece, crece todo lo que lleva dentro. Cada persona que se une lo hace mejor para todos los demás. Así que pruébalo, y si conoces a alguien a quien le encantaría, invítalo. Construyamos esto juntos y veamos a cuántas personas más podemos ayudar a conocer a Jesús.',
     p1: 'Soy Danny, y creé kinwove porque llegué a la fe por el camino lento, lleno de preguntas. Quería un lugar donde pudieras traer cualquier pregunta sobre la Biblia y recibir una respuesta sincera, con los versículos ahí mismo, frente a ti.',
     p2: 'Pregúntale lo que quieras, grande o pequeño. Si quieres más sobre algo, solo pide más. Si diriges un grupo o un estudio bíblico, pide un plan de estudio o preguntas para conversar sobre cualquier capítulo.',
+    pastor: 'Si eres pastor, kinwove también puede ayudar a toda tu iglesia. Convierte el sermón del domingo en una semana de reflexiones diarias y preguntas para conversar con tu gente, y dale a tu iglesia su propio espacio privado para grupos, oración y cuidado. <a href="https://www.kinwove.com/for-churches" style="color:#A85530;font-weight:600;text-decoration:none">Mira cómo funciona para iglesias &rsaquo;</a>',
     p3: 'Prueba una:',
     asks: ['¿Qué dice la Biblia sobre la ansiedad?', 'Ayúdame a dirigir un estudio de Romanos 8', '¿Cómo empiezo a leer la Biblia?'],
     p4: 'Me alegra mucho que estés aquí.',
@@ -2740,6 +2742,7 @@ const WELCOME_I18N = {
     p0: 'Estamos construindo algo que realmente esperamos que as pessoas amem, e você está aqui desde o início. À medida que o kinwove cresce, cresce tudo o que existe dentro dele. Cada pessoa que chega torna tudo melhor para todos os outros. Então experimente, e se você conhece alguém que iria adorar, convide essa pessoa. Vamos construir isso juntos e ver quantas pessoas mais podemos ajudar a conhecer Jesus.',
     p1: 'Aqui é o Danny, e eu criei o kinwove porque cheguei à fé pelo caminho lento, cheio de perguntas. Eu queria um lugar onde você pudesse trazer qualquer pergunta sobre a Bíblia e receber uma resposta sincera, com os versículos bem ali na sua frente.',
     p2: 'Pergunte o que quiser, grande ou pequeno. Se quiser mais sobre algo, é só pedir mais. Se você lidera um grupo ou um estudo bíblico, peça um plano de estudo ou perguntas para discussão sobre qualquer capítulo.',
+    pastor: 'Se você é pastor, o kinwove também pode ajudar toda a sua igreja. Transforme o sermão de domingo em uma semana de reflexões diárias e perguntas para discussão para o seu povo, e dê à sua igreja um espaço privado próprio para grupos, oração e cuidado. <a href="https://www.kinwove.com/for-churches" style="color:#A85530;font-weight:600;text-decoration:none">Veja como funciona para igrejas &rsaquo;</a>',
     p3: 'Experimente uma:',
     asks: ['O que a Bíblia diz sobre ansiedade?', 'Me ajude a conduzir um estudo de Romanos 8', 'Como eu começo a ler a Bíblia?'],
     p4: 'Fico muito feliz que você esteja aqui.',
@@ -2750,7 +2753,7 @@ function welcomeEmailHtmlI18n(firstName, lang) {
   const w = WELCOME_I18N[lang];
   const ask = (q) =>
     `<a href="https://www.kinwove.com/?q=${encodeURIComponent(q)}" style="display:block;text-decoration:none;color:#2C1810;background:#FDF8F0;border:1px solid #E8D5BB;border-radius:10px;padding:12px 16px;margin-bottom:8px;font-size:15px;line-height:1.5">&rsaquo;&nbsp; ${q}</a>`;
-  return emailWrap(`${H(w.h1(firstName))}${P(w.p0)}${P(w.p1)}${P(w.p2)}${P(w.p3)}<div style="margin:0 0 20px">${w.asks.map(ask).join('')}</div>${P(w.p4, true)}${SIGN}`, undefined, lang);
+  return emailWrap(`${H(w.h1(firstName))}${P(w.p0)}${P(w.p1)}${P(w.p2)}${P(w.pastor)}${P(w.p3)}<div style="margin:0 0 20px">${w.asks.map(ask).join('')}</div>${P(w.p4, true)}${SIGN}`, undefined, lang);
 }
 
 const INVITE_I18N = {
