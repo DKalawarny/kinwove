@@ -1710,6 +1710,9 @@ app.post('/api/chat', optionalAuth, limitEither(
   res.flushHeaders?.();
 
   const send = (event, data) => {
+    // A stream error ends the response and the awaited call then rejects too;
+    // writing again after end threw an unhandled error that killed the server.
+    if (res.writableEnded || res.destroyed) return;
     res.write(`event: ${event}\n`);
     res.write(`data: ${JSON.stringify(data)}\n\n`);
   };
@@ -1874,7 +1877,7 @@ app.post('/api/chat', optionalAuth, limitEither(
         res.status(500).json({ error: 'stream error' });
       } else {
         send('error', { message: err?.message || err?.error?.message || 'stream error' });
-        res.end();
+        if (!res.writableEnded) res.end();
       }
     });
 
@@ -1887,7 +1890,7 @@ app.post('/api/chat', optionalAuth, limitEither(
 
     if (!internal && !crisisBypass) incrementAiUsage(req.userId, usagePeriod);
     send('done', { stop_reason: final.stop_reason, usage: final.usage });
-    res.end();
+    if (!res.writableEnded) res.end();
 
     if (internal) return; // helper calls never touch the cache or analytics
 
@@ -1916,7 +1919,7 @@ app.post('/api/chat', optionalAuth, limitEither(
       res.status(500).json({ error: 'something went wrong' });
     } else {
       send('error', { message: 'something went wrong' });
-      res.end();
+      if (!res.writableEnded) res.end();
     }
   }
 });
@@ -4808,6 +4811,9 @@ app.post('/api/anon/ask', limitAnon({ capacity: 6, refillPerSec: 6 / 300 }), asy
   res.flushHeaders?.();
 
   const send = (event, data) => {
+    // A stream error ends the response and the awaited call then rejects too;
+    // writing again after end threw an unhandled error that killed the server.
+    if (res.writableEnded || res.destroyed) return;
     res.write(`event: ${event}\n`);
     res.write(`data: ${JSON.stringify(data)}\n\n`);
   };
@@ -4879,7 +4885,7 @@ app.post('/api/anon/ask', limitAnon({ capacity: 6, refillPerSec: 6 / 300 }), asy
       res.status(500).json({ error: 'something went wrong' });
     } else {
       send('error', { message: 'something went wrong' });
-      res.end();
+      if (!res.writableEnded) res.end();
     }
   }
 });
