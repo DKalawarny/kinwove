@@ -6875,10 +6875,11 @@ ${entries.join('\n')}
     res.type('text/plain').send(INDEXNOW_KEY);
   });
 
-  // /robots.txt — the static file in /public is served first; this is a fallback
-  // for dev where /public isn't being served as static files.
+  // /robots.txt — this route is registered before express.static, so it is what
+  // production actually serves (public/robots.txt never wins). /*?q= links send
+  // a question to Ask, so crawlers are kept off them.
   app.get('/robots.txt', (_req, res) => {
-    res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /auth/callback\nSitemap: https://www.kinwove.com/sitemap.xml\n`);
+    res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /*?q=\nDisallow: /api/\nDisallow: /auth/callback\nSitemap: https://www.kinwove.com/sitemap.xml\n`);
   });
 
   // /llms.txt — also serve from root (canonical: /.well-known/llms.txt handled by static)
