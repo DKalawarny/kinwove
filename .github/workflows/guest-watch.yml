@@ -15,6 +15,8 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    env:
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
     steps:
       - name: Test alert (only when asked)
         if: ${{ inputs.test_alert }}
@@ -25,3 +27,9 @@ jobs:
           cat out.json; echo
           echo "api/health/guest-volume → $code"
           [ "$code" = "200" ]
+      - name: Text Daniel's phone (ntfy app) when the check fails
+        if: ${{ failure() && env.NTFY_TOPIC != '' }}
+        run: |
+          curl -s -H "Title: kinwove guest spike" -H "Priority: high" -H "Tags: warning" \
+            -d "Unusual number of guest questions on kinwove.com in the last hour. Each one is a paid AI answer. Open GitHub > kinwove > Actions > guest-watch for the count." \
+            "https://ntfy.sh/$NTFY_TOPIC"
