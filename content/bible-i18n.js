@@ -173,7 +173,7 @@ export function renderTranslatedChapterPage(lang, book, n) {
     ${c.keyVerse ? `<blockquote style="font-style:normal">${esc(l.keyVerse)}: ${esc(`${name}:${c.keyVerse}`)}</blockquote>` : ''}
     ${c.disagreement ? `<h2>${esc(l.differ)}</h2><p>${esc(c.disagreement)}</p>` : ''}
     ${c.think ? `<h2>${esc(l.think)}</h2><p>${esc(c.think)}</p>` : ''}
-    <a class="cta" href="${esc(askUrl)}">${esc(l.askCta(name))}</a>
+    <a class="cta" rel="nofollow" href="${esc(askUrl)}">${esc(l.askCta(name))}</a>
     <div class="related">
       <div class="cat">${esc(l.keepReading)}</div>
       ${prevN ? `<a href="${chapterUrl(lang, book, prevN)}">← ${esc(chapterName(lang, book, prevN))}</a>` : ''}
@@ -271,7 +271,7 @@ export function renderTranslatedStudyGuidePage(lang, book, n) {
     <h2>${esc(l.gPrayer)}</h2><p>${esc(g.prayer)}</p>
     <h2>${esc(l.gTip)}</h2><p>${esc(g.tip)}</p>
     <p class="updated">${esc(l.gBible)}</p>
-    <a class="cta" href="${esc(askUrl)}">${esc(l.gAskCta)}</a>
+    <a class="cta" rel="nofollow" href="${esc(askUrl)}">${esc(l.gAskCta)}</a>
     <div class="related">
       <div class="cat">${esc(l.keepReading)}</div>
       ${prevN ? `<a href="${guideUrl(lang, book, prevN)}">← ${esc(l.guideOf(chapterName(lang, book, prevN)))}</a>` : ''}

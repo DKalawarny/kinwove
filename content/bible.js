@@ -153,7 +153,7 @@ export function renderChapterPage(book, n) {
     ${c.keyVerse ? `<blockquote style="font-style:normal">Key verse: ${esc(`${name}:${c.keyVerse}`)}</blockquote>` : ''}
     ${c.disagreement ? `<h2>Where Christians differ</h2><p>${esc(c.disagreement)}</p>` : ''}
     ${c.think ? `<h2>Something to think about</h2><p>${esc(c.think)}</p>` : ''}
-    <a class="cta" href="${esc(askUrl)}">Ask about ${esc(name)} →</a>
+    <a class="cta" rel="nofollow" href="${esc(askUrl)}">Ask about ${esc(name)} →</a>
     <div class="related">
       <div class="cat">Keep reading</div>
       ${prev ? `<a href="${prev[0]}">← ${esc(prev[1])}</a>` : ''}
@@ -231,7 +231,7 @@ export function renderStudyGuidePage(book, n) {
     <h2>Close in prayer</h2><p>${esc(g.prayer)}</p>
     <h2>Leader tip</h2><p>${esc(g.tip)}</p>
     ${g.bible === 'BSB' ? '<p class="updated">Bible quotes are from the Berean Standard Bible.</p>' : ''}
-    <a class="cta" href="${esc(askUrl)}">Plan this study with Ask →</a>
+    <a class="cta" rel="nofollow" href="${esc(askUrl)}">Plan this study with Ask →</a>
     <div class="related">
       <div class="cat">Keep going</div>
       ${prev ? `<a href="${prev[0]}">← ${esc(prev[1])}</a>` : ''}
@@ -377,7 +377,7 @@ export function renderSmallGroupVideoPage() {
     <div class="related">
       <div class="cat">Keep going</div>
       <a href="${SITE}/bible">Every book of the Bible, with a study guide for each chapter →</a>
-      <a href="${SITE}/?q=${encodeURIComponent('Help me lead a group study on Romans 8')}">Plan a study with Ask →</a>
+      <a rel="nofollow" href="${SITE}/?q=${encodeURIComponent('Help me lead a group study on Romans 8')}">Plan a study with Ask →</a>
     </div>
     ${askBox('Ask anything about leading your group…')}
     ${foot()}`;

@@ -3911,7 +3911,7 @@ export function renderAnswerPage(a, lang = 'en') {
     ${a.body.map((s) => `<h2>${esc(s.h)}</h2><p>${esc(s.p)}</p>`).join('')}
     ${a.scriptures.map((s) => `<blockquote>${esc(s.text)}<span class="ref">, ${esc(s.ref)}</span></blockquote>`).join('')}
     ${chapters.length ? `<div class="related"><div class="cat">Read the whole chapter</div>${chapters.map((c) => `<a href="${c.url}">${esc(c.label)}: ${esc(c.title)} →</a>`).join('')}</div>` : ''}
-    <a class="cta" href="${esc(askUrl)}">Ask your own question →</a>
+    <a class="cta" rel="nofollow" href="${esc(askUrl)}">Ask your own question →</a>
     <div class="faq">
       <div class="cat">Common questions</div>
       ${a.faqs.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}

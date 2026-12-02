@@ -402,8 +402,13 @@ export default function GuestQuestion({ onSignUp, initialQuestion, landingMode =
   }
 
   useEffect(() => {
+    // A ?q= link (from /bible, /answers, /advent pages) fills the box; the guest
+    // taps to send. It used to send on load, so any crawler that rendered those
+    // links bought a paid answer per page: 131 in 21 minutes on 1 Dec 2026, and
+    // the per-IP limit can't stop a crawler spread over many addresses.
     if (initialQuestion && initialQuestion.trim()) {
-      ask(initialQuestion.trim());
+      setInput(initialQuestion.trim());
+      setTimeout(() => taRef.current?.focus({ preventScroll: true }), 0);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialQuestion]);
