@@ -15,7 +15,8 @@ import { dailyPostProblem, DAILY_POST_PROMPT, DAILY_ANGLES } from './src/dailyPo
 import { ANSWERS_FA_BY_SLUG } from './content/answers-fa.js';
 import { ANSWERS_ES_BY_SLUG, ANSWERS_PT_BY_SLUG } from './content/answers-i18n.js';
 import { BIBLE_LANGS, resolveTranslatedBiblePath, translatedBibleSitemapEntries, renderTranslatedChapterPage, renderTranslatedBookPage, renderTranslatedBibleIndex, renderTranslatedStudyGuidePage } from './content/bible-i18n.js';
-import { LANG_NAMES } from './src/languages.js';
+import { LANG_NAMES, LANGUAGES, languageInstruction } from './src/languages.js';
+import { guestSystemBases } from './src/guestPrompts.js';
 // Same table the /:lang/answers route serves. Declared here because the route
 // lives in the static-serving block and the sitemap builder does not.
 const TRANSLATED = { fa: ANSWERS_FA_BY_SLUG, es: ANSWERS_ES_BY_SLUG, pt: ANSWERS_PT_BY_SLUG };
@@ -329,6 +330,26 @@ app.get('/api/health/ask-audit', async (_req, res) => {
     res.status(flags.length ? 503 : 200).json({ ok: flags.length === 0, since, checked: rows.length, flags });
   } catch (e) {
     res.status(503).json({ ok: false, error: e?.message });
+  }
+});
+
+// Guest question spike alarm. .github/workflows/guest-watch.yml calls it hourly;
+// a 503 fails the run and GitHub emails Daniel. Real guests ask under 10 a day;
+// on 1 Dec 2026 a crawler bought 131 answers in 21 minutes before anyone noticed.
+const GUEST_ALARM_PER_HOUR = 30;
+app.get('/api/health/guest-volume', async (_req, res) => {
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) return res.json({ ok: true, note: 'supabase not configured' });
+  try {
+    const h = { apikey: SUPABASE_SERVICE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_KEY}`, Prefer: 'count=exact', Range: '0-0' };
+    const since = new Date(Date.now() - 3600e3).toISOString();
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/qa_events?created_at=gte.${since}&user_id=is.null&select=id`, { headers: h });
+    const count = Number((r.headers.get('content-range') || '').split('/')[1]);
+    if (!Number.isFinite(count)) throw new Error('count failed');
+    const body = { ok: count <= GUEST_ALARM_PER_HOUR, guest_questions_last_hour: count, alarm_over: GUEST_ALARM_PER_HOUR,
+      guest_budget_today: { day: guestBudget.day, used: guestBudget.used, ceiling: GUEST_DAILY_BUDGET } };
+    res.status(body.ok ? 200 : 503).json(body);
+  } catch (e) {
+    res.status(503).json({ ok: false, error: 'check failed' });
   }
 });
 
@@ -1416,6 +1437,27 @@ async function tryGraceGrant(userId, period, messages) {
 // so; after that the wall stands (Daniel, 20 Oct). One check per IP per day, so
 // it can't be retried until it says yes.
 const GUEST_GRACE = 2;
+// Signed-out callers may only send kinwove's own guest prompts (src/guestPrompts.js),
+// in any supported language, so /api/chat can't be used as a free general AI.
+const GUEST_SYSTEMS = new Set(guestSystemBases().flatMap((b) =>
+  ['en', ...LANGUAGES.map((l) => l.code)].map((c) => b + languageInstruction(c))));
+// One ceiling on ALL signed-out paid AI calls per UTC day, whatever IP they come
+// from. Per-IP limits can't stop a crawler spread over many addresses (1 Dec 2026:
+// 131 paid answers in 21 minutes). Real guest traffic is under 10 a day. Crisis
+// messages never count against it or get turned away by it.
+const GUEST_DAILY_BUDGET = 300;
+const guestBudget = { day: '', used: 0 };
+function takeGuestBudget() {
+  const day = new Date().toISOString().slice(0, 10);
+  if (guestBudget.day !== day) { guestBudget.day = day; guestBudget.used = 0; }
+  if (guestBudget.used >= GUEST_DAILY_BUDGET) {
+    if (guestBudget.used === GUEST_DAILY_BUDGET) console.warn('[guest-budget] daily ceiling reached');
+    guestBudget.used++;
+    return false;
+  }
+  guestBudget.used++;
+  return true;
+}
 const guestGrace = new Map(); // ip → { day, left } — left counts chat requests, chips included
 
 function takeGuestGrace(ip) {
@@ -1547,8 +1589,10 @@ app.post('/api/translate', optionalAuth, async (req, res) => {
 
   const bucket = req.userId
     ? { key: `tr:u:${req.userId}`, capacity: 120, refillPerSec: 120 / 3600 }
-    : { key: `tr:ip:${clientIp(req)}`, capacity: 20, refillPerSec: 20 / 3600 };
+    : { key: `tr:ip:${clientIp(req)}`, capacity: 10, refillPerSec: 10 / 86400 };
   if (!rateLimit(bucket)) return res.status(429).json({ error: 'slow down — try again in a moment' });
+  // Guests share the daily guest ceiling (was 20 an hour per IP on Opus, no cap).
+  if (!req.userId && !takeGuestBudget()) return res.status(429).json({ error: 'slow down — try again in a moment' });
 
   try {
     const r = await client.beta.messages.create({
@@ -1595,6 +1639,10 @@ app.post('/api/chat', optionalAuth, limitEither(
     return res.status(400).json({ error: 'system and messages are required' });
   }
   if (system.length > 48000) return res.status(413).json({ error: 'system too long' });
+  if (!req.userId) {
+    if (!GUEST_SYSTEMS.has(system)) return res.status(403).json({ error: 'not allowed' });
+    if (!requestIsCrisis(req) && !takeGuestBudget()) return res.status(429).json({ error: 'kinwove is busy right now. Please try again tomorrow, or sign in to keep going.' });
+  }
 
   // Validate each message — content can be a string OR a multimodal array (for image vision).
   const VALID_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
@@ -4723,6 +4771,14 @@ app.post('/api/anon/ask', limitAnon({ capacity: 6, refillPerSec: 6 / 300 }), asy
     return res.status(400).json({ error: 'question required' });
   }
   if (question.length > 2000) return res.status(413).json({ error: 'question too long' });
+  // Daily cap per IP plus the shared guest ceiling (see takeGuestBudget). It had
+  // only the 5 minute bucket, so one IP could buy ~1,700 answers a day. Someone in
+  // crisis is never turned away by either.
+  if (!isCrisisMessage(question)) {
+    if (!rateLimit({ key: `anonask:day:${clientIp(req)}`, capacity: 12, refillPerSec: 12 / 86400 }) || !takeGuestBudget()) {
+      return res.status(429).json({ error: 'You have asked a lot today. Sign in free to keep going, or come back tomorrow.' });
+    }
+  }
   if (church_id && typeof church_id !== 'string') return res.status(400).json({ error: 'invalid church_id' });
   if (history && !Array.isArray(history)) return res.status(400).json({ error: 'invalid history' });
 
@@ -5444,7 +5500,7 @@ async function adminRpc(fn, body = {}) {
 // token and fails OPEN on 401, so requiring auth would silently disable moderation.
 // The trust-proxy fix above makes this per-IP limit un-spoofable, which is the
 // real hardening. (A stronger fix = switch moderateImage to authedFetch, then gate.)
-app.post('/api/moderate-image', limitAnon({ capacity: 30, refillPerSec: 30 / 60 }), async (req, res) => {
+app.post('/api/moderate-image', requireAuth, limitAuthed({ capacity: 30, refillPerSec: 30 / 60 }), async (req, res) => {
   const { imageData } = req.body ?? {};
   if (!imageData || typeof imageData !== 'string' || !imageData.startsWith('data:image/')) {
     return res.status(400).json({ approved: false, reason: 'invalid_payload' });

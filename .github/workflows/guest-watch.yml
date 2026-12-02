@@ -1,0 +1,27 @@
+# Alarm for a spike in signed-out (guest) questions: each one is a paid AI answer.
+# Real guests ask under 10 a day. A failed run makes GitHub email the repo owner.
+# Shows counts only, never questions or visitors.
+name: guest-watch
+on:
+  schedule:
+    - cron: '17 * * * *'   # every hour
+  workflow_dispatch:
+    inputs:
+      test_alert:
+        description: 'Fail on purpose, to check the alert email reaches you'
+        type: boolean
+        default: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test alert (only when asked)
+        if: ${{ inputs.test_alert }}
+        run: echo "Failing on purpose so GitHub sends the alert email."; exit 1
+      - name: Guest questions in the last hour are normal
+        run: |
+          code=$(curl -s -o out.json -w '%{http_code}' --max-time 60 https://www.kinwove.com/api/health/guest-volume)
+          cat out.json; echo
+          echo "api/health/guest-volume → $code"
+          [ "$code" = "200" ]

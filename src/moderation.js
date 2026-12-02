@@ -62,7 +62,11 @@ export function containsProfanity(str) {
 export async function moderateImage(dataUrl) {
   if (!dataUrl || typeof dataUrl !== 'string') return true;
   try {
-    const res = await fetch('/api/moderate-image', {
+    // Signed in only: the endpoint requires an account so it can't be called
+    // by anyone for free vision checks. Imported here because supabase.js
+    // imports this file.
+    const { authedFetch } = await import('./supabase.js');
+    const res = await authedFetch('/api/moderate-image', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ imageData: dataUrl }),
