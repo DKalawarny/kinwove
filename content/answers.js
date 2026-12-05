@@ -1,4 +1,5 @@
 import { chapterLinksForRefs } from './bible.js';
+import { ANSWER_FOLLOWUPS } from './answer-followups.js';
 // ── kinwove Answers — crawlable, GEO-optimized faith-question pages ───────────
 // These are REAL server-rendered HTML pages (not the React SPA), so Google and
 // AI engines (ChatGPT, Perplexity, Gemini) can actually read + cite them.
@@ -3771,6 +3772,12 @@ ${jsonLd.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
   .askbox button{padding:13px 22px;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;
     color:#fff;background:var(--ink);border:none;border-radius:999px}
   .askbox .note{font-size:12.5px;color:var(--muted);margin-top:9px}
+  .next{margin-top:30px}
+  .next .cat{margin-bottom:10px}
+  .next a{display:block;color:var(--ink);text-decoration:none;font-size:16px;line-height:1.45;margin:0 0 10px;
+    padding:13px 16px;background:#fff;border:1px solid var(--line);border-radius:12px}
+  .next a:hover{border-color:var(--gold)}
+  .next a span{color:var(--gold);font-weight:600}
 </style></head><body>
 <div class="bar"><a class="wm" href="${SITE}" aria-label="kinwove">k<span class="wm-i">ı<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 L13.4 9.6 L22 11 L13.4 12.4 L12 23 L10.6 12.4 L2 11 L10.6 9.6 Z" fill="#D4A24A"/></svg></span>nwove</a></div>
 <main>${bodyHtml}</main>
@@ -3910,6 +3917,7 @@ export function renderAnswerPage(a, lang = 'en') {
     <div class="answer">${esc(a.answer)}</div>
     ${a.body.map((s) => `<h2>${esc(s.h)}</h2><p>${esc(s.p)}</p>`).join('')}
     ${a.scriptures.map((s) => `<blockquote>${esc(s.text)}<span class="ref">, ${esc(s.ref)}</span></blockquote>`).join('')}
+    ${!isTranslated && ANSWER_FOLLOWUPS[a.slug] ? `<div class="next"><div class="cat">Ask what you'd ask next</div>${ANSWER_FOLLOWUPS[a.slug].map((q) => `<a rel="nofollow" href="${esc(`${SITE}/?q=${encodeURIComponent(q)}`)}">${esc(q)} <span>→</span></a>`).join('')}</div>` : ''}
     ${chapters.length ? `<div class="related"><div class="cat">Read the whole chapter</div>${chapters.map((c) => `<a href="${c.url}">${esc(c.label)}: ${esc(c.title)} →</a>`).join('')}</div>` : ''}
     <a class="cta" rel="nofollow" href="${esc(askUrl)}">Ask your own question →</a>
     <div class="faq">
