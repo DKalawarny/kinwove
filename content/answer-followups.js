@@ -44,4 +44,39 @@ export const ANSWER_FOLLOWUPS = {
     'Is there real evidence that Jesus rose from the dead?',
     'How do I tell my church I am doubting?',
   ],
+  'is-the-resurrection-of-jesus-real': [
+    'Could the disciples have just made it up?',
+    'What about the theory that Jesus never really died?',
+    'If it really happened, what does it change for me?',
+  ],
+  'why-did-jesus-have-to-die': [
+    'Why would a loving God need a sacrifice at all?',
+    'What does it mean that Jesus died for me personally?',
+    'How do I actually receive what Jesus did?',
+  ],
+  'why-does-god-feel-so-far-away': [
+    "I'm going through something right now and God feels silent. Can I tell you about it?",
+    'How do I pray when I feel nothing?',
+    "Is it my fault that I can't feel God?",
+  ],
+  'has-the-bible-been-changed': [
+    'Who decided which books made it into the Bible?',
+    'Why are there so many different Bible translations?',
+    "What about the gospels that didn't make it in?",
+  ],
+  'what-does-romans-8-28-mean': [
+    "Something bad happened to me. How can God work good from it?",
+    'Does God cause bad things to happen?',
+    'What do I say to a friend who is hurting instead of "everything happens for a reason"?',
+  ],
+  'how-do-i-forgive-someone-who-hurt-me': [
+    "Someone hurt me and I can't let it go. Can I tell you what happened?",
+    'Do I have to keep a relationship with someone I forgave?',
+    'How do I forgive myself?',
+  ],
+  'what-happens-when-you-die': [
+    'Someone I love just died. Where are they now?',
+    'How can I be sure I will go to heaven?',
+    'Will we recognize each other in heaven?',
+  ],
 };
