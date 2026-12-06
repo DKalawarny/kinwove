@@ -403,6 +403,13 @@ export const QUESTION_LINKS = {
   suffering: 'why-does-god-allow-suffering',
   unforgivable: 'what-is-the-unforgivable-sin',
   doubts: 'how-can-i-believe-when-i-have-doubts',
+  risen: 'is-the-resurrection-of-jesus-real',
+  cross: 'why-did-jesus-have-to-die',
+  faraway: 'why-does-god-feel-so-far-away',
+  changed: 'has-the-bible-been-changed',
+  allthings: 'what-does-romans-8-28-mean',
+  forgive: 'how-do-i-forgive-someone-who-hurt-me',
+  afterdeath: 'what-happens-when-you-die',
 };
 export function resolveQuestionLink(path) {
   const m = /^\/?([a-z]+)\/?$/i.exec(String(path ?? ''));
