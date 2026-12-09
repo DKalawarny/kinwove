@@ -54,7 +54,7 @@ export function renderSupportPage({ supabaseUrl, anonKey }) {
         <button type="button" data-who="church">A church</button>
       </div>
 
-      <div class="answer" id="sp-church" style="display:none">For a church, kinwove is a place your people can bring the questions they don't ask out loud on Sunday, any hour, in their own language, and be pointed back to Scripture and back to you. When your church supports kinwove, you keep that door open for your people and for anyone in your city still looking.</div>
+      <div class="answer" id="sp-church" style="display:none">Pastoring is heavy, and most of it happens between Sundays. Somewhere in your church someone is awake at 2am with a question they would never ask out loud, about grief, doubt, a marriage, or whether God is still there. kinwove meets them in that moment, gently and in their own language, and points them back to Scripture and back to you. When your church supports kinwove, you keep that door open for your own people and for anyone in your city who is still looking. And you get room to study, prepare and lead without counting questions.</div>
 
       <div class="sp-label">How often</div>
       <div class="sp-row" id="sp-when">
@@ -116,7 +116,7 @@ export function renderSupportPage({ supabaseUrl, anonKey }) {
       }
       function roomNote(){
         if (st.who === 'church') {
-          $('sp-room').innerHTML = 'A church gift of $${churchMin} or more gives the person giving ${churchMore} questions a week, for sermon prep, studies and pastoral questions.' + (token ? '' : ' <a href="/" style="color:var(--gold)">Sign in first</a> so it lands on your account.');
+          $('sp-room').innerHTML = 'A church gift of $${churchMin} or more, one time or monthly, gives the person giving ${churchMore.toLocaleString('en-US')} questions a week for sermon prep, group studies and the questions your people bring you.' + (token ? '' : ' <a href="/" style="color:var(--gold)">Sign in first</a> so it lands on your account.');
           return;
         }
         $('sp-room').innerHTML = token

@@ -15,7 +15,7 @@ export const TRIAL_DAYS = 35;
 export const PLAN_LIMITS = {
   free:              { period: 'weekly',        limit: 50  },  // 50 free questions/week during beta (was 5; Daniel, 3 Nov)
   supporter:         { period: 'weekly',        limit: 200 },  // gave through /support (8 Dec): free plan + more room, see profiles.supporter_until
-  supporter_church:  { period: 'weekly',        limit: 500 },  // gave $50+ as a church through /support (profiles.supporter_tier = 'church')
+  supporter_church:  { period: 'weekly',        limit: 1000 },  // gave $50+ as a church through /support (profiles.supporter_tier = 'church')
   trial:             { period: 'church-trial',  limit: 200 },  // church 5-week trial taste
   premium:           { period: 'monthly',       limit: 200 },  // Individual
   premium_plus:      { period: 'monthly',       limit: 270 },  // Individual Pro
