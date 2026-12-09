@@ -21,6 +21,7 @@ import { REACTIONS, TYPE_COLORS, timeAgo, loadChurchContext, ChurchAttendsCard }
 import EmptyState from './EmptyState.jsx';
 import { codeToFlag } from './countries.js';
 import { useAiUsage, PLAN_LIMITS } from './useAiUsage.js';
+import { effectivePersonalPlan } from './planConfig.js';
 import { enterSends } from './lib/enterSends.js';
 
 const PRAYER_REACTIONS = [
@@ -850,7 +851,7 @@ function PlanLine({ plan, aiUsage, session, onUpgrade }) {
             // Support link: website only. In the iPhone app a button whose job is
             // paying outside Apple is a 3.1.1 rejection (US-only link-out not built yet).
             : !isNativeApp ? <a href="/support" style={{ color: T.goldDark, fontWeight: 600, fontSize: 12.5, textDecoration: 'none' }}>Support kinwove →</a> : null
-        ) : (
+        ) : plan.startsWith('supporter') && isNativeApp ? null : (
           <button onClick={openPortal} disabled={opening} style={{ background: 'none', border: 'none', padding: 0, color: T.goldDark, fontWeight: 600, cursor: 'pointer', fontSize: 12.5 }}>
             {opening ? 'Opening…' : 'Manage →'}
           </button>
@@ -1506,7 +1507,7 @@ export default function MePanel({ session, profile, onClose, onEditProfile, onSi
         {/* ── Plan & AI usage ──── */}
         {!profile?.is_system_account && (
           <div style={{ padding: '10px 20px 4px' }}>
-            <PlanLine plan={profile?.plan ?? 'free'} aiUsage={aiUsage} session={session} onUpgrade={onUpgrade} />
+            <PlanLine plan={(profile?.plan ?? 'free') === 'free' && effectivePersonalPlan(profile).startsWith('supporter') ? effectivePersonalPlan(profile) : (profile?.plan ?? 'free')} aiUsage={aiUsage} session={session} onUpgrade={onUpgrade} />
           </div>
         )}
 
