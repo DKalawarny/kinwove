@@ -63,11 +63,23 @@ const PERK_MIN_CENTS = 500;
 const subEarnsPerk = (sub: Stripe.Subscription) =>
   (sub.items?.data?.[0]?.price?.unit_amount ?? 0) * (sub.items?.data?.[0]?.quantity ?? 1) >= PERK_MIN_CENTS;
 
-async function setSupporterUntil(userId: string, until: Date, exact: boolean) {
-  const { data: p } = await supabase.from('profiles').select('supporter_until').eq('id', userId).maybeSingle();
+// A church gift of $50+ (planConfig SUPPORTER_CHURCH_MIN_DOLLARS) gives the giver
+// 'church' room; a later smaller gift never lowers room that is still running.
+const CHURCH_TIER_MIN_CENTS = 5000;
+const tierFor = (who: string | undefined, cents: number) =>
+  who === 'church' && cents >= CHURCH_TIER_MIN_CENTS ? 'church' : 'person';
+const subCents = (sub: Stripe.Subscription) =>
+  (sub.items?.data?.[0]?.price?.unit_amount ?? 0) * (sub.items?.data?.[0]?.quantity ?? 1);
+
+async function setSupporterUntil(userId: string, until: Date, exact: boolean, tier: 'person' | 'church') {
+  const { data: p } = await supabase.from('profiles').select('supporter_until, supporter_tier').eq('id', userId).maybeSingle();
   const current = p?.supporter_until ? new Date(p.supporter_until).getTime() : 0;
   const next = exact ? until.getTime() : Math.max(current, until.getTime());
-  await supabase.from('profiles').update({ supporter_until: new Date(next).toISOString() }).eq('id', userId);
+  const keepChurch = p?.supporter_tier === 'church' && current > Date.now();
+  await supabase.from('profiles').update({
+    supporter_until: new Date(next).toISOString(),
+    supporter_tier: keepChurch ? 'church' : tier,
+  }).eq('id', userId);
 }
 
 // Returns true when the event was a support gift (handled or deliberately ignored).
@@ -82,11 +94,11 @@ async function handleSupportEvent(event: Stripe.Event): Promise<boolean> {
       // One-time: 31 days of room, stacked on top of any room still left.
       const { data: p } = await supabase.from('profiles').select('supporter_until').eq('id', userId).maybeSingle();
       const from = Math.max(Date.now(), p?.supporter_until ? new Date(p.supporter_until).getTime() : 0);
-      await setSupporterUntil(userId, new Date(from + 31 * DAY), true);
+      await setSupporterUntil(userId, new Date(from + 31 * DAY), true, tierFor(session.metadata?.who, session.amount_total ?? 0));
     } else if (session.mode === 'subscription' && session.subscription) {
       const subId = typeof session.subscription === 'string' ? session.subscription : session.subscription.id;
       const sub = await stripe.subscriptions.retrieve(subId);
-      if (subEarnsPerk(sub)) await setSupporterUntil(userId, new Date(sub.current_period_end * 1000 + 3 * DAY), false);
+      if (subEarnsPerk(sub)) await setSupporterUntil(userId, new Date(sub.current_period_end * 1000 + 3 * DAY), false, tierFor(sub.metadata?.who, subCents(sub)));
     }
     return true;
   }
@@ -101,7 +113,7 @@ async function handleSupportEvent(event: Stripe.Event): Promise<boolean> {
     const sub = await stripe.subscriptions.retrieve(subId);
     if (sub.metadata?.support !== 'true') return false;
     const userId = sub.metadata?.supabase_user_id;
-    if (userId && subEarnsPerk(sub)) await setSupporterUntil(userId, new Date(sub.current_period_end * 1000 + 3 * DAY), false);
+    if (userId && subEarnsPerk(sub)) await setSupporterUntil(userId, new Date(sub.current_period_end * 1000 + 3 * DAY), false, tierFor(sub.metadata?.who, subCents(sub)));
     return true;
   }
   if (event.type === 'customer.subscription.updated' || event.type === 'customer.subscription.deleted') {

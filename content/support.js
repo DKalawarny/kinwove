@@ -3,7 +3,7 @@
 // (Sarlia Digital is not a charity, nothing is tax deductible); no em dashes;
 // signed Danny. Not linked from the iPhone app (Apple 3.1.1); see MePanel/AiLimitWall.
 import { shell, esc } from './answers.js';
-import { PLAN_LIMITS, SUPPORTER_PERK_MIN_DOLLARS } from '../src/planConfig.js';
+import { PLAN_LIMITS, SUPPORTER_PERK_MIN_DOLLARS, SUPPORTER_CHURCH_MIN_DOLLARS } from '../src/planConfig.js';
 
 const SITE = 'https://www.kinwove.com';
 
@@ -15,6 +15,8 @@ export function renderSupportPage({ supabaseUrl, anonKey }) {
   const free = PLAN_LIMITS.free.limit;
   const more = PLAN_LIMITS.supporter.limit;
   const min = SUPPORTER_PERK_MIN_DOLLARS;
+  const churchMore = PLAN_LIMITS.supporter_church.limit;
+  const churchMin = SUPPORTER_CHURCH_MIN_DOLLARS;
   const ref = (supabaseUrl.match(/https:\/\/([^.]+)\./) || [])[1] || '';
 
   const bodyHtml = `
@@ -37,7 +39,7 @@ export function renderSupportPage({ supabaseUrl, anonKey }) {
       <div class="cat">Thank you</div>
       <h1>Thank you. Truly.</h1>
       <div class="answer">Your support keeps kinwove free for the next person who shows up at midnight with a question they have never asked out loud. A receipt is on its way to your email.</div>
-      <p id="sp-thanks-room">Your extra room is on your account now (${more} questions a week instead of ${free}).</p>
+      <p id="sp-thanks-room">Your extra room is on your account now.</p>
       <p><a class="cta" href="${SITE}/">Back to kinwove →</a></p>
     </div>
 
@@ -51,6 +53,8 @@ export function renderSupportPage({ supabaseUrl, anonKey }) {
         <button type="button" data-who="person" class="on">Myself</button>
         <button type="button" data-who="church">A church</button>
       </div>
+
+      <div class="answer" id="sp-church" style="display:none">For a church, kinwove is a place your people can bring the questions they don't ask out loud on Sunday, any hour, in their own language, and be pointed back to Scripture and back to you. When your church supports kinwove, you keep that door open for your people and for anyone in your city still looking.</div>
 
       <div class="sp-label">How often</div>
       <div class="sp-row" id="sp-when">
@@ -110,9 +114,16 @@ export function renderSupportPage({ supabaseUrl, anonKey }) {
           })
           .catch(function(){ return null; });
       }
-      $('sp-room').innerHTML = token
+      function roomNote(){
+        if (st.who === 'church') {
+          $('sp-room').innerHTML = 'A church gift of $${churchMin} or more gives the person giving ${churchMore} questions a week, for sermon prep, studies and pastoral questions.' + (token ? '' : ' <a href="/" style="color:var(--gold)">Sign in first</a> so it lands on your account.');
+          return;
+        }
+        $('sp-room').innerHTML = token
         ? 'Give $${min} or more and get ${more} questions a week instead of ${free}, on the account you are signed in to.'
         : 'Give $${min} or more and get ${more} questions a week instead of ${free}. <a href="/" style="color:var(--gold)">Sign in first</a> if you want that on your account.';
+      }
+      roomNote();
       if (!token || !/[?&]room=1/.test(location.search)) $('sp-thanks-room').style.display = 'none';
 
       function pick(row, attr, val){ [].forEach.call($(row).children, function(b){ b.classList.toggle('on', b.getAttribute(attr) === String(val)); }); }
@@ -128,7 +139,7 @@ export function renderSupportPage({ supabaseUrl, anonKey }) {
         var a = amount();
         $('sp-go').textContent = a >= 2 ? ('Give $' + a + (st.when === 'month' ? ' a month' : '') + ' →') : 'Give →';
       }
-      $('sp-who').onclick = function(e){ var w = e.target.getAttribute('data-who'); if (!w) return; st.who = w; pick('sp-who','data-who',w); drawAmounts(); };
+      $('sp-who').onclick = function(e){ var w = e.target.getAttribute('data-who'); if (!w) return; st.who = w; pick('sp-who','data-who',w); $('sp-church').style.display = w === 'church' ? 'block' : 'none'; roomNote(); drawAmounts(); };
       $('sp-when').onclick = function(e){ var w = e.target.getAttribute('data-when'); if (!w) return; st.when = w; pick('sp-when','data-when',w); draw(); };
       $('sp-amt').onclick = function(e){ var a = e.target.getAttribute('data-amt'); if (!a) return; st.amt = a === 'other' ? 'other' : Number(a); pick('sp-amt','data-amt',a); draw(); if (a === 'other') $('sp-other-in').focus(); };
       $('sp-other-in').oninput = draw;

@@ -93,3 +93,10 @@ test('supporting never downgrades a live paid or granted plan', () => {
   // a lapsed grant falls through to supporter, not free
   assert.equal(effectivePersonalPlan({ plan: 'premium', gift_expires_at: PAST, supporter_until: FUTURE }), 'supporter');
 });
+
+test('a church supporter ($50+ church gift) gets the church supporter cap', () => {
+  assert.equal(effectivePersonalPlan({ plan: 'free', supporter_until: FUTURE, supporter_tier: 'church' }), 'supporter_church');
+  assert.ok(PLAN_LIMITS.supporter_church.limit > PLAN_LIMITS.supporter.limit);
+  assert.equal(effectivePersonalPlan({ plan: 'free', supporter_until: PAST, supporter_tier: 'church' }), 'free');
+  assert.equal(effectivePersonalPlan({ plan: 'free', supporter_until: FUTURE, supporter_tier: 'person' }), 'supporter');
+});

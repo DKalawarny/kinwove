@@ -501,6 +501,7 @@ const PLAN_LABELS = {
   free:          { label: 'Free',       color: T.inkMuted },
   premium:       { label: 'Premium',    color: '#8a5a20'  },
   supporter:     { label: 'Supporter',  color: T.goldDark },
+  supporter_church: { label: 'Supporter',  color: T.goldDark },
   premium_plus:  { label: 'Premium+',   color: T.goldDark },
   church_pro:    { label: 'Church Pro', color: '#4a1542'  },
 };

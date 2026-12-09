@@ -1332,13 +1332,13 @@ async function getServerPlan(userId) {
   if (!userId || !SUPABASE_URL || !SUPABASE_SERVICE_KEY) return 'free';
   try {
     const headers = { apikey: SUPABASE_SERVICE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_KEY}` };
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${userId}&select=plan,gift_expires_at,stripe_subscription_id,supporter_until&limit=1`, { headers });
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${userId}&select=plan,gift_expires_at,stripe_subscription_id,supporter_until,supporter_tier&limit=1`, { headers });
     const [row] = await r.json();
     // A lapsed promo/gift grant reads as free here, so the quota actually drops
     // back. Paying subscribers are excluded inside effectivePersonalPlan.
     const personal = effectivePersonalPlan(row);
     // A supporter who is also a pastor still gets their church's plan below.
-    if (personal !== 'free' && personal !== 'supporter') return personal;
+    if (personal !== 'free' && personal !== 'supporter' && personal !== 'supporter_church') return personal;
     // A pastor on a free personal plan is covered by their church's plan —
     // otherwise the 5/week personal cap walls off their own sermon prep.
     const cr = await fetch(`${SUPABASE_URL}/rest/v1/churches?pastor_id=eq.${userId}&select=plan,trial_started_at&limit=1`, { headers });

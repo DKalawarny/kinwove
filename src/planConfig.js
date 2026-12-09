@@ -15,6 +15,7 @@ export const TRIAL_DAYS = 35;
 export const PLAN_LIMITS = {
   free:              { period: 'weekly',        limit: 50  },  // 50 free questions/week during beta (was 5; Daniel, 3 Nov)
   supporter:         { period: 'weekly',        limit: 200 },  // gave through /support (8 Dec): free plan + more room, see profiles.supporter_until
+  supporter_church:  { period: 'weekly',        limit: 500 },  // gave $50+ as a church through /support (profiles.supporter_tier = 'church')
   trial:             { period: 'church-trial',  limit: 200 },  // church 5-week trial taste
   premium:           { period: 'monthly',       limit: 200 },  // Individual
   premium_plus:      { period: 'monthly',       limit: 270 },  // Individual Pro
@@ -26,6 +27,8 @@ export const PLAN_LIMITS = {
 // Support of at least this much (CAD, one time or monthly) earns the supporter
 // room; less is a plain thank you. The webhook and checkout use the same 5.
 export const SUPPORTER_PERK_MIN_DOLLARS = 5;
+// A church gift of at least this much gives the person who gave supporter_church room.
+export const SUPPORTER_CHURCH_MIN_DOLLARS = 50;
 
 // Monthly AI sermon-generation caps.
 export const SERMON_PAID_LIMITS = {
@@ -53,7 +56,8 @@ export function effectivePersonalPlan(profile) {
   // Someone who gave through /support gets more room while their gift lasts.
   // Only the Stripe webhook writes supporter_until (locked against the app).
   const until = profile?.supporter_until;
-  return until && new Date(until).getTime() > Date.now() ? 'supporter' : 'free';
+  if (!(until && new Date(until).getTime() > Date.now())) return 'free';
+  return profile?.supporter_tier === 'church' ? 'supporter_church' : 'supporter';
 }
 
 function grantedOrPaidPlan(profile) {

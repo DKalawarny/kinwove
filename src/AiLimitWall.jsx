@@ -114,7 +114,7 @@ function currentPeriod(plan) {
 export function AiUsageWarning({ remaining, limit = 0, plan }) {
   if (remaining <= 0) return null;
 
-  const isFree     = plan === 'free' || plan === 'supporter' || !plan;
+  const isFree     = plan === 'free' || plan === 'supporter' || plan === 'supporter_church' || !plan;
   const pct        = limit > 0 ? remaining / limit : 1;
   const isCritical = remaining <= 3;
   const isWarning  = !isCritical && pct <= 0.2; // ≥80% used
@@ -165,7 +165,7 @@ export default function AiLimitWall({ plan, panelMode, onTopupSuccess }) {
   const isChurchPlan = ['trial', 'church_base', 'church_pro'].includes(plan);
   // A church in the free beta: nothing to buy, nobody subscribed, it simply resets on the 1st.
   const churchBeta = isChurchPlan && !PAYMENTS_LIVE;
-  const isFree = plan === 'free' || plan === 'supporter' || !plan;
+  const isFree = plan === 'free' || plan === 'supporter' || plan === 'supporter_church' || !plan;
   const [session, setSession] = useState(null);
   const [upgrading, setUpgrading] = useState(null); // null | 'premium' | 'premium_plus' | 'topup'
 
@@ -244,10 +244,10 @@ export default function AiLimitWall({ plan, panelMode, onTopupSuccess }) {
               fontFamily: T.display, fontSize: 18, fontWeight: 600,
               color: T.ink, marginBottom: 6, letterSpacing: '-0.01em',
             }}>
-              That's your {(PLAN_LIMITS[plan] ?? PLAN_LIMITS.free).limit} {plan === 'supporter' ? '' : 'free '}questions this week
+              That's your {(PLAN_LIMITS[plan] ?? PLAN_LIMITS.free).limit} {plan?.startsWith('supporter') ? '' : 'free '}questions this week
             </div>
             <div style={{ fontSize: 13.5, color: T.inkSoft, lineHeight: 1.6, maxWidth: 300 }}>
-              Your {plan === 'supporter' ? '' : 'free '}questions reset every Monday.
+              Your {plan?.startsWith('supporter') ? '' : 'free '}questions reset every Monday.
             </div>
           </div>
 
@@ -287,8 +287,8 @@ export default function AiLimitWall({ plan, panelMode, onTopupSuccess }) {
             </button>
           ) : (
             <div style={{ fontSize: 13, color: T.inkSoft, textAlign: 'center', lineHeight: 1.6, maxWidth: 280 }}>
-              {plan === 'supporter' && 'Thank you for supporting kinwove.'}
-              {plan !== 'supporter' && !isNativeApp && (
+              {plan?.startsWith('supporter') && 'Thank you for supporting kinwove.'}
+              {!plan?.startsWith('supporter') && !isNativeApp && (
                 <div>
                   <a href="/support" style={{ ...ctaStyle(T.ink), display: 'inline-block', textDecoration: 'none' }}>Support kinwove for more room \u2192</a>
                   <div style={{ fontSize: 12, color: T.inkMuted, marginTop: 8 }}>Give ${SUPPORTER_PERK_MIN_DOLLARS} or more and get {PLAN_LIMITS.supporter.limit} questions a week.</div>
