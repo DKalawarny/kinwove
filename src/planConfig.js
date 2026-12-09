@@ -14,6 +14,7 @@ export const TRIAL_DAYS = 35;
 // 'expired' = trial ended + unpaid → AI off, rest of dashboard still usable.
 export const PLAN_LIMITS = {
   free:              { period: 'weekly',        limit: 50  },  // 50 free questions/week during beta (was 5; Daniel, 3 Nov)
+  supporter:         { period: 'weekly',        limit: 200 },  // gave through /support (8 Dec): free plan + more room, see profiles.supporter_until
   trial:             { period: 'church-trial',  limit: 200 },  // church 5-week trial taste
   premium:           { period: 'monthly',       limit: 200 },  // Individual
   premium_plus:      { period: 'monthly',       limit: 270 },  // Individual Pro
@@ -43,6 +44,15 @@ export const SERMON_PAID_LIMITS = {
 // carry a stripe_subscription_id. So the absence of that id is what marks a
 // plan as granted rather than bought.
 export function effectivePersonalPlan(profile) {
+  const plan = grantedOrPaidPlan(profile);
+  if (plan !== 'free') return plan;
+  // Someone who gave through /support gets more room while their gift lasts.
+  // Only the Stripe webhook writes supporter_until (locked against the app).
+  const until = profile?.supporter_until;
+  return until && new Date(until).getTime() > Date.now() ? 'supporter' : 'free';
+}
+
+function grantedOrPaidPlan(profile) {
   const plan = profile?.plan ?? 'free';
   if (plan === 'free') return 'free';
   if (profile?.stripe_subscription_id) return plan;   // paying — never lapses here

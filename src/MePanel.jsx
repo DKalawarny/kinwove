@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, useCallback } from 'react';
 import { PAYMENTS_LIVE } from './usePlan.js';
+import { isNativeApp } from './native.js';
 import { Smile } from 'lucide-react';
 import SwipeableSheet from './SwipeableSheet.jsx';
 import { supabase, uploadProfileImage, directProfileUpdate } from './supabase.js';
@@ -499,6 +500,7 @@ function ProfilePost({ post, session, profile, onReact, churchCtx, onDelete, onV
 const PLAN_LABELS = {
   free:          { label: 'Free',       color: T.inkMuted },
   premium:       { label: 'Premium',    color: '#8a5a20'  },
+  supporter:     { label: 'Supporter',  color: T.goldDark },
   premium_plus:  { label: 'Premium+',   color: T.goldDark },
   church_pro:    { label: 'Church Pro', color: '#4a1542'  },
 };
@@ -843,7 +845,10 @@ function PlanLine({ plan, aiUsage, session, onUpgrade }) {
         <span style={{ color: meta.color, fontWeight: 600 }}>{meta.label}</span>
         <span>·</span>
         {plan === 'free' ? (
-          PAYMENTS_LIVE ? <button onClick={() => onUpgrade?.()} style={{ background: 'none', border: 'none', padding: 0, color: T.goldDark, fontWeight: 600, cursor: 'pointer', fontSize: 12.5 }}>Upgrade →</button> : null
+          PAYMENTS_LIVE ? <button onClick={() => onUpgrade?.()} style={{ background: 'none', border: 'none', padding: 0, color: T.goldDark, fontWeight: 600, cursor: 'pointer', fontSize: 12.5 }}>Upgrade →</button>
+            // Support link: website only. In the iPhone app a button whose job is
+            // paying outside Apple is a 3.1.1 rejection (US-only link-out not built yet).
+            : !isNativeApp ? <a href="/support" style={{ color: T.goldDark, fontWeight: 600, fontSize: 12.5, textDecoration: 'none' }}>Support kinwove →</a> : null
         ) : (
           <button onClick={openPortal} disabled={opening} style={{ background: 'none', border: 'none', padding: 0, color: T.goldDark, fontWeight: 600, cursor: 'pointer', fontSize: 12.5 }}>
             {opening ? 'Opening…' : 'Manage →'}

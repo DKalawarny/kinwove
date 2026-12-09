@@ -74,3 +74,22 @@ test('a lapsed grant drops to the free weekly cap, not the premium monthly one',
   assert.equal(PLAN_LIMITS[plan].limit, PLAN_LIMITS.free.limit);
   assert.equal(PLAN_LIMITS[plan].period, 'weekly');
 });
+
+// Support kinwove (8 Dec 2026): a supporter is a free-plan person with more room.
+test('a supporter gets the supporter cap while supporter_until is in the future', () => {
+  assert.equal(effectivePersonalPlan({ plan: 'free', supporter_until: FUTURE }), 'supporter');
+  assert.equal(PLAN_LIMITS.supporter.period, 'weekly');
+  assert.ok(PLAN_LIMITS.supporter.limit > PLAN_LIMITS.free.limit);
+});
+
+test('support that has run out drops back to free', () => {
+  assert.equal(effectivePersonalPlan({ plan: 'free', supporter_until: PAST }), 'free');
+  assert.equal(effectivePersonalPlan({ plan: 'free', supporter_until: null }), 'free');
+});
+
+test('supporting never downgrades a live paid or granted plan', () => {
+  assert.equal(effectivePersonalPlan({ plan: 'premium_plus', gift_expires_at: FUTURE, supporter_until: FUTURE }), 'premium_plus');
+  assert.equal(effectivePersonalPlan({ plan: 'premium', stripe_subscription_id: 'sub_1', supporter_until: FUTURE }), 'premium');
+  // a lapsed grant falls through to supporter, not free
+  assert.equal(effectivePersonalPlan({ plan: 'premium', gift_expires_at: PAST, supporter_until: FUTURE }), 'supporter');
+});

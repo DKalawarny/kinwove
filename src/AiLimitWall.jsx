@@ -4,6 +4,7 @@ import { TOPUP_MESSAGES, TOPUP_PRICE, PLAN_LIMITS } from './useAiUsage.js';
 import { supabase } from './supabase.js';
 import { PAYMENTS_LIVE } from './usePlan.js';
 import { KinwoveStar } from './components/brand/KinwoveStar.jsx';
+import { isNativeApp } from './native.js';
 
 // ── Promo code redemption ─────────────────────────────────────────────────────
 export function PromoCodeInput({ onSuccess }) {
@@ -112,7 +113,7 @@ function currentPeriod(plan) {
 export function AiUsageWarning({ remaining, limit = 0, plan }) {
   if (remaining <= 0) return null;
 
-  const isFree     = plan === 'free' || !plan;
+  const isFree     = plan === 'free' || plan === 'supporter' || !plan;
   const pct        = limit > 0 ? remaining / limit : 1;
   const isCritical = remaining <= 3;
   const isWarning  = !isCritical && pct <= 0.2; // ≥80% used
@@ -163,7 +164,7 @@ export default function AiLimitWall({ plan, panelMode, onTopupSuccess }) {
   const isChurchPlan = ['trial', 'church_base', 'church_pro'].includes(plan);
   // A church in the free beta: nothing to buy, nobody subscribed, it simply resets on the 1st.
   const churchBeta = isChurchPlan && !PAYMENTS_LIVE;
-  const isFree = plan === 'free' || !plan;
+  const isFree = plan === 'free' || plan === 'supporter' || !plan;
   const [session, setSession] = useState(null);
   const [upgrading, setUpgrading] = useState(null); // null | 'premium' | 'premium_plus' | 'topup'
 
@@ -242,10 +243,10 @@ export default function AiLimitWall({ plan, panelMode, onTopupSuccess }) {
               fontFamily: T.display, fontSize: 18, fontWeight: 600,
               color: T.ink, marginBottom: 6, letterSpacing: '-0.01em',
             }}>
-              That's your {PLAN_LIMITS.free.limit} free questions this week
+              That's your {(PLAN_LIMITS[plan] ?? PLAN_LIMITS.free).limit} {plan === 'supporter' ? '' : 'free '}questions this week
             </div>
             <div style={{ fontSize: 13.5, color: T.inkSoft, lineHeight: 1.6, maxWidth: 300 }}>
-              Your free questions reset every Monday.
+              Your {plan === 'supporter' ? '' : 'free '}questions reset every Monday.
             </div>
           </div>
 
@@ -254,19 +255,21 @@ export default function AiLimitWall({ plan, panelMode, onTopupSuccess }) {
             borderRadius: 12, padding: '14px 18px', width: '100%', maxWidth: 320,
           }}>
             <div style={{ fontSize: 12.5, color: T.inkSoft, lineHeight: 1.65, fontFamily: T.serif, fontStyle: 'italic', textAlign: 'center' }}>
-              Every answer is generated live by one of the world's most advanced AI systems, that has a real cost. Subscribers make it possible to offer free questions to everyone.
+              Every answer is generated live by one of the world's most advanced AI systems, that has a real cost. Supporters make it possible to offer free questions to everyone.
             </div>
           </div>
 
-          <div style={{
-            background: T.parchment, border: `1px solid ${T.goldLight}`,
-            borderRadius: 14, padding: '16px 20px', width: '100%', maxWidth: 320,
-          }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <PriceRow label="Individual" price="$6.99 CAD/mo" detail="200 msgs/mo · Standard AI" />
-              <PriceRow label="Individual Pro" price="$13.99 CAD/mo" detail="270 msgs/mo · Deep Study AI" highlight />
+          {PAYMENTS_LIVE && (
+            <div style={{
+              background: T.parchment, border: `1px solid ${T.goldLight}`,
+              borderRadius: 14, padding: '16px 20px', width: '100%', maxWidth: 320,
+            }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <PriceRow label="Individual" price="$6.99 CAD/mo" detail="200 msgs/mo · Standard AI" />
+                <PriceRow label="Individual Pro" price="$13.99 CAD/mo" detail="270 msgs/mo · Deep Study AI" highlight />
+              </div>
             </div>
-          </div>
+          )}
 
           {PAYMENTS_LIVE ? (
             <button
@@ -283,7 +286,13 @@ export default function AiLimitWall({ plan, panelMode, onTopupSuccess }) {
             </button>
           ) : (
             <div style={{ fontSize: 13, color: T.inkSoft, textAlign: 'center', lineHeight: 1.6, maxWidth: 280 }}>
-              Paid plans open soon. Your free questions come back every Monday \u2014 see you then, or drop a promo code below.
+              {plan === 'supporter' && 'Thank you for supporting kinwove.'}
+              {plan !== 'supporter' && !isNativeApp && (
+                <div>
+                  <a href="/support" style={{ ...ctaStyle(T.ink), display: 'inline-block', textDecoration: 'none' }}>Support kinwove for more room \u2192</a>
+                  <div style={{ fontSize: 12, color: T.inkMuted, marginTop: 8 }}>Any amount, and supporters get {PLAN_LIMITS.supporter.limit} questions a week.</div>
+                </div>
+              )}
             </div>
           )}
 

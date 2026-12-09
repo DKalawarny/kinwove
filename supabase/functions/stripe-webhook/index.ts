@@ -50,6 +50,61 @@ async function syncSeatBlocks(userIdOrCustomer: { userId?: string; customerId?: 
 }
 
 
+// ── Support kinwove (8 Dec 2026) ─────────────────────────────────────────────
+// Gifts from /support carry metadata.support = 'true' (on the session AND the
+// subscription). They never touch profiles.plan or stripe_subscription_id: a
+// supporter is a free-plan person with more room while profiles.supporter_until
+// is in the future. Church gifts carry support_church_id, never church_id, so
+// the church-plan code below can't mistake one for a Base/Pro subscription.
+const DAY = 86400000;
+
+async function setSupporterUntil(userId: string, until: Date, exact: boolean) {
+  const { data: p } = await supabase.from('profiles').select('supporter_until').eq('id', userId).maybeSingle();
+  const current = p?.supporter_until ? new Date(p.supporter_until).getTime() : 0;
+  const next = exact ? until.getTime() : Math.max(current, until.getTime());
+  await supabase.from('profiles').update({ supporter_until: new Date(next).toISOString() }).eq('id', userId);
+}
+
+// Returns true when the event was a support gift (handled or deliberately ignored).
+async function handleSupportEvent(event: Stripe.Event): Promise<boolean> {
+  if (event.type === 'checkout.session.completed') {
+    const session = event.data.object as Stripe.Checkout.Session;
+    if (session.metadata?.support !== 'true') return false;
+    const userId = session.metadata?.supabase_user_id || null;
+    if (!userId) return true; // a guest gift: thank you, nothing to unlock
+    if (session.mode === 'payment') {
+      // One-time: 31 days of room, stacked on top of any room still left.
+      const { data: p } = await supabase.from('profiles').select('supporter_until').eq('id', userId).maybeSingle();
+      const from = Math.max(Date.now(), p?.supporter_until ? new Date(p.supporter_until).getTime() : 0);
+      await setSupporterUntil(userId, new Date(from + 31 * DAY), true);
+    } else if (session.mode === 'subscription' && session.subscription) {
+      const subId = typeof session.subscription === 'string' ? session.subscription : session.subscription.id;
+      const sub = await stripe.subscriptions.retrieve(subId);
+      await setSupporterUntil(userId, new Date(sub.current_period_end * 1000 + 3 * DAY), false);
+    }
+    return true;
+  }
+  if (event.type === 'invoice.paid') {
+    // Monthly renewals. A card that stops paying simply lets the date run out.
+    const invoice = event.data.object as Stripe.Invoice;
+    const subId = typeof invoice.subscription === 'string' ? invoice.subscription : invoice.subscription?.id;
+    if (!subId) return false;
+    const sub = await stripe.subscriptions.retrieve(subId);
+    if (sub.metadata?.support !== 'true') return false;
+    const userId = sub.metadata?.supabase_user_id;
+    if (userId) await setSupporterUntil(userId, new Date(sub.current_period_end * 1000 + 3 * DAY), false);
+    return true;
+  }
+  if (event.type === 'customer.subscription.updated' || event.type === 'customer.subscription.deleted') {
+    const sub = event.data.object as Stripe.Subscription;
+    // Cancelling monthly support changes nothing here: their room lasts to the
+    // end of what they paid for, then supporter_until passes on its own.
+    return sub.metadata?.support === 'true';
+  }
+  return false;
+}
+
+
 // Church-anchored subscriptions carry metadata.church_id (set at checkout, on
 // the CHURCH's own Stripe customer). Resolve by church directly so billing
 // survives pastor changes; keep writing the current owner's profiles.plan so
@@ -166,7 +221,9 @@ Deno.serve(async (req) => {
   }
 
   try {
-    if (event.type === 'checkout.session.completed') {
+    if (await handleSupportEvent(event)) {
+      // handled above
+    } else if (event.type === 'checkout.session.completed') {
       const session = event.data.object as Stripe.Checkout.Session;
       const userId = session.client_reference_id;
 

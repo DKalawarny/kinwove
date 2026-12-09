@@ -21,6 +21,7 @@ import { guestSystemBases } from './src/guestPrompts.js';
 // lives in the static-serving block and the sitemap builder does not.
 const TRANSLATED = { fa: ANSWERS_FA_BY_SLUG, es: ANSWERS_ES_BY_SLUG, pt: ANSWERS_PT_BY_SLUG };
 import { ANSWERS, ANSWERS_BY_SLUG, renderAnswerPage, renderAnswerIndex, renderForChurchesPage } from './content/answers.js';
+import { renderSupportPage } from './content/support.js';
 import { BIBLE_UPDATED, bibleSitemapEntries, resolveBiblePath, renderChapterPage, renderBookPage, renderBibleIndex, renderStudyGuidePage, renderSmallGroupVideoPage, VIDEO_PAGE, resolveShortLink, resolveQuestionLink } from './content/bible.js';
 import { PLAN_LIMITS, churchHasAccess, TRIAL_DAYS, effectivePersonalPlan } from './src/planConfig.js';
 import { LOOKS_BACKWARD, ASKS_TO_SAVE } from './src/recallTriggers.js';
@@ -1330,12 +1331,13 @@ async function getServerPlan(userId) {
   if (!userId || !SUPABASE_URL || !SUPABASE_SERVICE_KEY) return 'free';
   try {
     const headers = { apikey: SUPABASE_SERVICE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_KEY}` };
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${userId}&select=plan,gift_expires_at,stripe_subscription_id&limit=1`, { headers });
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${userId}&select=plan,gift_expires_at,stripe_subscription_id,supporter_until&limit=1`, { headers });
     const [row] = await r.json();
     // A lapsed promo/gift grant reads as free here, so the quota actually drops
     // back. Paying subscribers are excluded inside effectivePersonalPlan.
     const personal = effectivePersonalPlan(row);
-    if (personal !== 'free') return personal;
+    // A supporter who is also a pastor still gets their church's plan below.
+    if (personal !== 'free' && personal !== 'supporter') return personal;
     // A pastor on a free personal plan is covered by their church's plan —
     // otherwise the 5/week personal cap walls off their own sermon prep.
     const cr = await fetch(`${SUPABASE_URL}/rest/v1/churches?pastor_id=eq.${userId}&select=plan,trial_started_at&limit=1`, { headers });
@@ -6960,6 +6962,13 @@ app.get('/.well-known/apple-app-site-association', (req, res) => {
 // fallback until now.
 app.get(['/for-churches', '/for-church', '/pastors', '/sermon-prep', '/churches'], (_req, res) => {
   res.type('html').send(renderForChurchesPage());
+});
+
+// /support: "Help keep kinwove free" (8 Dec 2026). Any amount, one time or
+// monthly, through Stripe (supabase/functions/create-support-checkout).
+app.get(['/support', '/give'], (_req, res) => {
+  res.set('Cache-Control', 'no-cache').type('html')
+    .send(renderSupportPage({ supabaseUrl: SUPABASE_URL ?? '', anonKey: SUPABASE_ANON ?? '' }));
 });
 
 // Spanish and Portuguese Bible pages (see content/bible-i18n.js).
