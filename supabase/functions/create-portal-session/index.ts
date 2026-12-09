@@ -37,17 +37,29 @@ Deno.serve(async (req) => {
     const safeReturn = typeof return_url === 'string' && /^https:\/\/(www\.)?kinwove\.com(\/|$)/.test(return_url)
       ? return_url : 'https://www.kinwove.com/';
 
-    const { data: profile } = await supabase
-      .from('profiles')
+    // The customer id lives in profile_secrets (service role only), not profiles.
+    const { data: sec, error: secErr } = await supabase
+      .from('profile_secrets')
       .select('stripe_customer_id')
-      .eq('id', userId)
+      .eq('user_id', userId)
       .maybeSingle();
+    if (secErr) throw secErr;
 
-    const customerId = profile?.stripe_customer_id;
+    let customerId: string | undefined = sec?.stripe_customer_id ?? undefined;
+    if (customerId) {
+      // An id saved during sandbox testing does not exist in live mode.
+      try {
+        const c = await stripe.customers.retrieve(customerId);
+        if ((c as { deleted?: boolean }).deleted) customerId = undefined;
+      } catch (e) {
+        if ((e as { code?: string })?.code === 'resource_missing') customerId = undefined;
+        else throw e;
+      }
+    }
 
     if (!customerId) {
-      // A gifted or promo plan was never paid through Stripe: nothing to manage.
-      return new Response(JSON.stringify({ error: 'Your plan was a gift, so there is no billing to manage.' }), {
+      // Never paid through Stripe (a gifted plan, or nothing yet): nothing to manage.
+      return new Response(JSON.stringify({ error: 'There is no billing on this account to manage.' }), {
         status: 200,
         headers: { ...CORS, 'Content-Type': 'application/json' },
       });

@@ -59,16 +59,32 @@ Deno.serve(async (req) => {
     let churchId: string | null = null;
     if (userId) {
       const { data: profile, error: readErr } = await supabase.from('profiles')
-        .select('stripe_customer_id, church_id').eq('id', userId).maybeSingle();
-      // Never guess on a failed read: making a new customer here would replace a
-      // paying subscriber's real one (audit, 9 Dec).
+        .select('church_id').eq('id', userId).maybeSingle();
       if (readErr) throw readErr;
       churchId = forChurch ? (profile?.church_id ?? null) : null;
-      customerId = profile?.stripe_customer_id ?? undefined;
+      // The Stripe customer id lives in profile_secrets (service role only), not on
+      // profiles. Never guess on a failed read: a new customer here would replace a
+      // paying subscriber's real one (audit, 9 Dec).
+      const { data: sec, error: secErr } = await supabase.from('profile_secrets')
+        .select('stripe_customer_id').eq('user_id', userId).maybeSingle();
+      if (secErr) throw secErr;
+      customerId = sec?.stripe_customer_id ?? undefined;
+      if (customerId) {
+        // An id saved during sandbox testing does not exist in live mode.
+        try {
+          const c = await stripe.customers.retrieve(customerId);
+          if ((c as { deleted?: boolean }).deleted) customerId = undefined;
+        } catch (e) {
+          if ((e as { code?: string })?.code === 'resource_missing') customerId = undefined;
+          else throw e;
+        }
+      }
       if (!customerId) {
         const customer = await stripe.customers.create({ email, metadata: { supabase_user_id: userId } });
         customerId = customer.id;
-        await supabase.from('profiles').update({ stripe_customer_id: customerId }).eq('id', userId).is('stripe_customer_id', null);
+        const { error: wErr } = await supabase.from('profile_secrets')
+          .upsert({ user_id: userId, stripe_customer_id: customerId }, { onConflict: 'user_id' });
+        if (wErr) console.error('create-support-checkout: could not save customer id', wErr);
       }
     }
 
