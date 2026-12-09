@@ -844,7 +844,16 @@ function PlanLine({ plan, aiUsage, session, onUpgrade }) {
   return (
     <div style={{ fontSize: 12.5, color: T.inkSoft }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-        <span style={{ color: meta.color, fontWeight: 600 }}>{meta.label}</span>
+        {plan === 'free' ? (
+          <span style={{ color: meta.color, fontWeight: 600 }}>{meta.label}</span>
+        ) : (
+          // Paid, gifted and supporter plans get a badge, not plain text (his ask, 8 Dec).
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 10px 3px 8px', borderRadius: 999,
+            background: 'linear-gradient(135deg, #F5E3C0 0%, #EBCB8F 100%)', border: '1px solid rgba(142,85,40,0.35)',
+            color: T.goldDark, fontWeight: 700, fontSize: 12, letterSpacing: '0.02em' }}>
+            <KinwoveStar size={13} />{meta.label}
+          </span>
+        )}
         <span>·</span>
         {plan === 'free' ? (
           PAYMENTS_LIVE ? <button onClick={() => onUpgrade?.()} style={{ background: 'none', border: 'none', padding: 0, color: T.goldDark, fontWeight: 600, cursor: 'pointer', fontSize: 12.5 }}>Upgrade →</button>

@@ -608,6 +608,12 @@ function Landing({ onBegin, onSignIn, session, profile, onEditProfile, onPastorI
             )}
           </div>
           <div style={{ marginTop: 18, fontSize: 12.5, color: 'rgba(245,237,216,0.7)' }}>{s.noCard}</div>
+          {/* Website only: the iPhone app never points to paying outside Apple (3.1.1). */}
+          {!isNativeApp && (
+            <div style={{ marginTop: 12, fontSize: 13.5 }}>
+              <a href="/support" style={{ color: T.honey, textDecoration: 'none', fontWeight: 600 }}>{s.supportLine}</a>
+            </div>
+          )}
           {!session && (
             <div style={{ marginTop: 20, fontSize: 13, color: 'rgba(245,237,216,0.65)' }}>
               {s.alreadyHere}{' '}
@@ -628,6 +634,7 @@ function Landing({ onBegin, onSignIn, session, profile, onEditProfile, onPastorI
           <a href="/privacy" style={{ color: 'rgba(253,248,240,0.35)', textDecoration: 'none' }}>{s.footerPrivacy}</a> &nbsp;·&nbsp;
           <a href="/terms" style={{ color: 'rgba(253,248,240,0.35)', textDecoration: 'none' }}>{s.footerTerms}</a> &nbsp;·&nbsp;
           <a href="mailto:hello@kinwove.com" style={{ color: 'rgba(253,248,240,0.35)', textDecoration: 'none' }}>{s.footerContact}</a>
+          {!isNativeApp && <> &nbsp;·&nbsp; <a href="/support" style={{ color: 'rgba(212,162,74,0.7)', textDecoration: 'none' }}>{s.footerSupport}</a></>}
         </span>
         {translated && (
           <div style={{ marginTop: 10, fontSize: 11.5, color: 'rgba(253,248,240,0.4)', letterSpacing: 0 }}>{s.machineNotice}</div>

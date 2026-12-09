@@ -65,6 +65,7 @@ export const STRINGS_EN = {
   closingBody: 'No right beliefs required. No background check. Free to explore wherever you are.',
   getStartedFree: 'Get started free →',
   noCard: 'No credit card · Takes 30 seconds',
+  supportLine: 'Free for everyone. Help keep it that way →',
   alreadyHere: 'Already here?',
   tagline: 'Real answers to hard faith questions.',
   footerAnswers: 'Answers',
@@ -72,6 +73,7 @@ export const STRINGS_EN = {
   footerPrivacy: 'Privacy',
   footerTerms: 'Terms',
   footerContact: 'Contact',
+  footerSupport: 'Support kinwove',
   machineNotice: 'This page was translated automatically and has not yet been checked by a native speaker.',
 
   // Language menu + translation, in the app
