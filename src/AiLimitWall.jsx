@@ -189,6 +189,7 @@ export default function AiLimitWall({ plan, panelMode, onTopupSuccess }) {
   }
 
   async function handleUpgrade(pricePlan) {
+    if (!PAYMENTS_LIVE) return; // old paid plans retired 9 Dec 2026, checkout deleted
     if (!session?.user) { window.location.href = '/?signin=1'; return; }
     setUpgrading(pricePlan);
     try {
@@ -207,6 +208,7 @@ export default function AiLimitWall({ plan, panelMode, onTopupSuccess }) {
   }
 
   async function handleTopup() {
+    if (!PAYMENTS_LIVE) return; // top-ups retired 9 Dec 2026, checkout deleted
     if (!session?.user) { window.location.href = '/?signin=1'; return; }
     setUpgrading('topup');
     try {

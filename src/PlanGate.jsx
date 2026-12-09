@@ -15,6 +15,9 @@ export async function startChurchCheckout(session, plan) {
   // Stripe checkout can't round-trip back into the native app shell — church
   // plans are managed on the web until an IAP/native flow exists.
   if (isNativeApp) return { error: "Upgrades aren't available in the app yet." };
+  // Old paid plans retired 9 Dec 2026 (support replaced them) and their checkout
+  // functions deleted: redeploy create-checkout before ever turning this back on.
+  if (!PAYMENTS_LIVE) return { error: 'Paid plans are switched off. kinwove is free, and you can support it at kinwove.com/support.' };
   if (!session?.user) return { error: 'Please sign in again.' };
   try {
     const res = await fetch(

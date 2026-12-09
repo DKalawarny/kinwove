@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { T } from './theme.js';
 import { isNativeApp } from './native.js';
+import { PAYMENTS_LIVE } from './usePlan.js';
 
 const PLANS = [
   {
@@ -77,6 +78,8 @@ export default function UpgradeModal({ session, onClose }) {
   }
 
   async function startCheckout(planId) {
+    // Old paid plans retired 9 Dec 2026; create-checkout is deleted.
+    if (!PAYMENTS_LIVE) { setError('Paid plans are switched off. kinwove is free, and you can support it at kinwove.com/support.'); return; }
     if (!session?.user) return;
     setLoading(planId);
     setError(null);
