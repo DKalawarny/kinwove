@@ -87,7 +87,10 @@ async function handleSupportEvent(event: Stripe.Event): Promise<boolean> {
   if (event.type === 'invoice.paid') {
     // Monthly renewals. A card that stops paying simply lets the date run out.
     const invoice = event.data.object as Stripe.Invoice;
-    const subId = typeof invoice.subscription === 'string' ? invoice.subscription : invoice.subscription?.id;
+    // Endpoint is pinned to API 2025-02-24.acacia (invoice.subscription); newer
+    // versions moved it under parent.subscription_details, so read both.
+    const raw = (invoice as any).subscription ?? (invoice as any).parent?.subscription_details?.subscription;
+    const subId = typeof raw === 'string' ? raw : raw?.id;
     if (!subId) return false;
     const sub = await stripe.subscriptions.retrieve(subId);
     if (sub.metadata?.support !== 'true') return false;
