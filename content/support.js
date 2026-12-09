@@ -102,8 +102,8 @@ export function renderSupportPage({ supabaseUrl, anonKey }) {
           </ul>
 
           <h2>What it pays for</h2>
-          <p>The AI behind every answer and the servers that keep kinwove running. That's it.</p>
-          <p class="sp-sign">Thank you for reading this far.<span>Danny, who started kinwove</span></p>
+          <p>The AI that writes every answer, the servers that keep kinwove running day and night, and the work of bringing it to people in their own language. Nothing in kinwove is behind a paywall, and your support keeps it that way.</p>
+          <p class="sp-sign">Thank you for even reading this far.<span>Danny, who started kinwove</span></p>
         </div>
 
         <aside class="sp-card" aria-label="Give">
