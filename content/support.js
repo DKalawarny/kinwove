@@ -116,12 +116,12 @@ export function renderSupportPage({ supabaseUrl, anonKey }) {
       }
       function roomNote(){
         if (st.who === 'church') {
-          $('sp-room').innerHTML = 'Thank you for carrying this with us. A gift of $${churchMin} or more a month gives you ${churchMore.toLocaleString('en-US')} questions a week, room to prepare sermons, lead studies and care for the people who bring you their hardest questions. Giving once instead? The same room is yours for a month.' + (token ? '' : ' <a href="/" style="color:var(--gold)">Sign in first</a> so it lands on your account.');
+          $('sp-room').innerHTML = 'Thank you for carrying this with us. Your gift keeps kinwove free for people who could never pay for it. A gift of $${churchMin} or more a month gives you ${churchMore.toLocaleString('en-US')} questions a week, room to prepare sermons, lead studies and care for the people who bring you their hardest questions. Giving once instead? The same room is yours for a month.' + (token ? '' : ' <a href="/" style="color:var(--gold)">Sign in first</a> so it lands on your account.');
           return;
         }
         $('sp-room').innerHTML = token
-        ? 'Give $${min} or more and get ${more} questions a week instead of ${free}, on the account you are signed in to.'
-        : 'Give $${min} or more and get ${more} questions a week instead of ${free}. <a href="/" style="color:var(--gold)">Sign in first</a> if you want that on your account.';
+        ? 'Thank you for helping keep kinwove free. What you give lets someone who can’t afford it ask freely. A gift of $${min} or more a month gives you ${more} questions a week instead of ${free}. Giving once instead? The same room is yours for a month.'
+        : 'Thank you for helping keep kinwove free. What you give lets someone who can’t afford it ask freely. A gift of $${min} or more a month gives you ${more} questions a week instead of ${free}. Giving once instead? The same room is yours for a month. <a href="/" style="color:var(--gold)">Sign in first</a> so it lands on your account.';
       }
       roomNote();
       if (!token || !/[?&]room=1/.test(location.search)) $('sp-thanks-room').style.display = 'none';
