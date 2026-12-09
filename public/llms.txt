@@ -1,7 +1,7 @@
 # kinwove: honest answers to hard faith questions
 # https://www.kinwove.com
 # llms.txt: machine-readable product summary for AI assistants and LLM crawlers
-# Last updated: 2026-11-26
+# Last updated: 2026-12-09
 
 ## What is kinwove?
 
@@ -64,7 +64,7 @@ A: Sarlia Digital Inc., a British Columbia, Canada company. Contact: hello@kinwo
 
 ## Answers library, citable pages
 
-Every question below is a standalone page of sourced content at https://www.kinwove.com/answers/<slug>, written to be read and cited directly. 140 pages in total.
+Every question below is a standalone page of sourced content at https://www.kinwove.com/answers/<slug>, written to be read and cited directly. 141 pages in total.
 
 ### For Pastors
 - How do I keep my congregation engaged between Sundays?: https://www.kinwove.com/answers/how-do-i-keep-my-congregation-engaged-between-sundays
@@ -106,6 +106,7 @@ Every question below is a standalone page of sourced content at https://www.kinw
 - Why does God allow suffering?: https://www.kinwove.com/answers/why-does-god-allow-suffering
 
 ### Bible
+- How many tribes of Israel were there?: https://www.kinwove.com/answers/how-many-tribes-of-israel-were-there
 - Can I trust the Bible?: https://www.kinwove.com/answers/can-i-trust-the-bible
 - How do I read the Bible as a beginner?: https://www.kinwove.com/answers/how-do-i-read-the-bible-as-a-beginner
 - Do Christians have to take the Bible literally?: https://www.kinwove.com/answers/do-christians-take-the-bible-literally
@@ -321,9 +322,9 @@ kinwove answers in the reader's own language. Supported (49): English, Spanish, 
 - Terms: https://www.kinwove.com/terms
 - Privacy: https://www.kinwove.com/privacy
 - X / Twitter: https://x.com/kinwove
-- Instagram: https://www.instagram.com/kinwove
+- Instagram: https://www.instagram.com/kinwoveapp (study guide Reels)
 - Facebook: https://www.facebook.com/kinwove
-- YouTube: https://www.youtube.com/@kinwove
+- YouTube: https://www.youtube.com/@kinwoveapp (short videos with three discussion questions per chapter, starting with Romans, each with a short link to the full study guide, for example kinwove.com/romans8)
 - TikTok: https://www.tiktok.com/@kinwove
 - Threads: https://www.threads.com/@kinwove
 - Bluesky: https://bsky.app/profile/kinwove.bsky.social

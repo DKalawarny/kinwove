@@ -216,6 +216,37 @@ export const ANSWERS = [
     related: ['is-the-resurrection-of-jesus-real', 'why-does-god-allow-suffering'],
   },
 
+  // From a real visitor question, 7 Dec 2026 ("How many tribes were there").
+  {
+    slug: 'how-many-tribes-of-israel-were-there',
+    question: 'How many tribes of Israel were there?',
+    category: 'Bible',
+    updated: '2026-12-09',
+    answer:
+      'Twelve. They come from the twelve sons of Jacob, whom God renamed Israel. The names on the list shift a little in different parts of the Bible, because Joseph\u2019s family became two tribes and the tribe of Levi received no land of its own, but the count is always twelve.',
+    body: [
+      { h: 'Where the twelve come from',
+        p: 'Jacob had twelve sons: Reuben, Simeon, Levi, Judah, Dan, Naphtali, Gad, Asher, Issachar, Zebulun, Joseph and Benjamin (Genesis 35:23-26). God gave Jacob the name Israel, so his descendants became the people of Israel, and each son\u2019s family grew into a tribe. When Jacob blessed his sons near the end of his life, Genesis sums it up plainly: these are the twelve tribes of Israel (Genesis 49:28).' },
+      { h: 'Why the list changes',
+        p: 'Two things move the names around. First, Jacob adopted Joseph\u2019s two sons, Ephraim and Manasseh, as his own (Genesis 48:5), so Joseph\u2019s line became two tribes. Second, the tribe of Levi was set apart to serve God as priests and helpers at the tabernacle, and received towns among the other tribes instead of a territory (Joshua 13:33). So when the land is divided in Joshua, Ephraim and Manasseh take the places of Joseph and Levi, and there are still twelve shares. Lists elsewhere, like the one in Revelation 7, name the tribes a little differently again, but keep the number twelve.' },
+      { h: 'The \u201clost\u201d tribes',
+        p: 'After King Solomon, the kingdom split in two. Ten tribes formed the northern kingdom, called Israel, and Judah and Benjamin formed the southern kingdom, called Judah, with many Levites joining them. Assyria conquered the north in 722 BC and scattered many of its people, which is where the idea of the \u201cten lost tribes\u201d comes from. The Bible also notes that people from the northern tribes moved south and joined Judah (2 Chronicles 11:16), so they were never entirely lost.' },
+      { h: 'Why twelve still matters',
+        p: 'Twelve becomes a picture of the whole people of God. Jesus chose twelve apostles, and told them they would sit on twelve thrones judging the twelve tribes (Matthew 19:28). At the end of the Bible, the new Jerusalem has twelve gates with the names of the tribes written on them, and twelve foundations with the names of the apostles (Revelation 21:12-14). The number ties the people of the Old Testament and the New together as one family.' },
+    ],
+    scriptures: [
+      { ref: 'Genesis 49:28', text: 'All these are the twelve tribes of Israel, and this is what their father said to them when he blessed them, giving each the blessing appropriate to him.' },
+      { ref: 'Revelation 21:12', text: 'It had a great, high wall with twelve gates, and with twelve angels at the gates. On the gates were written the names of the twelve tribes of Israel.' },
+    ],
+    faqs: [
+      { q: 'What are the names of the twelve tribes?', a: 'By Jacob\u2019s sons: Reuben, Simeon, Levi, Judah, Dan, Naphtali, Gad, Asher, Issachar, Zebulun, Joseph and Benjamin. In the land lists, Levi drops out and Joseph is counted as Ephraim and Manasseh.' },
+      { q: 'Which tribe was Jesus from?', a: 'Judah, through the line of King David (Matthew 1, Luke 3). That is why he is called the Lion of the tribe of Judah in Revelation 5:5.' },
+      { q: 'Why did Levi get no land?', a: 'The Levites were set apart to serve God at the tabernacle and later the temple. Instead of a territory, they were given towns spread through the other tribes, and the people\u2019s offerings supported them.' },
+      { q: 'Are the twelve tribes still around today?', a: 'Many Jewish families trace themselves to Judah, Benjamin or Levi. The other tribes mostly blended into the wider Jewish people over centuries, so most people today cannot say for certain which tribe they come from.' },
+    ],
+    related: ['can-i-trust-the-bible', 'how-do-i-read-the-bible-as-a-beginner'],
+  },
+
   {
     slug: 'can-i-trust-the-bible',
     question: `Can I trust the Bible?`,

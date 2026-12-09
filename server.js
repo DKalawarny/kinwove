@@ -22,6 +22,7 @@ import { guestSystemBases } from './src/guestPrompts.js';
 const TRANSLATED = { fa: ANSWERS_FA_BY_SLUG, es: ANSWERS_ES_BY_SLUG, pt: ANSWERS_PT_BY_SLUG };
 import { ANSWERS, ANSWERS_BY_SLUG, renderAnswerPage, renderAnswerIndex, renderForChurchesPage } from './content/answers.js';
 import { renderSupportPage } from './content/support.js';
+import { renderLukeAdventPage, LUKE_ADVENT_PATH } from './content/luke-advent.js';
 import { BIBLE_UPDATED, bibleSitemapEntries, resolveBiblePath, renderChapterPage, renderBookPage, renderBibleIndex, renderStudyGuidePage, renderSmallGroupVideoPage, VIDEO_PAGE, resolveShortLink, resolveQuestionLink } from './content/bible.js';
 import { PLAN_LIMITS, churchHasAccess, TRIAL_DAYS, effectivePersonalPlan, weeklyRoom } from './src/planConfig.js';
 import { LOOKS_BACKWARD, ASKS_TO_SAVE } from './src/recallTriggers.js';
@@ -6778,6 +6779,8 @@ if (process.env.NODE_ENV !== 'development') {
       `<url><loc>${host}/conversations</loc><changefreq>hourly</changefreq><priority>0.9</priority><lastmod>${today}</lastmod></url>`,
       `<url><loc>${host}/llms.txt</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>`,
       `<url><loc>${host}/for-churches</loc><changefreq>monthly</changefreq><priority>0.9</priority><lastmod>${today}</lastmod></url>`,
+      `<url><loc>${host}${LUKE_ADVENT_PATH}</loc><changefreq>yearly</changefreq><priority>0.8</priority><lastmod>2026-12-09</lastmod></url>`,
+      `<url><loc>${host}/support</loc><changefreq>monthly</changefreq><priority>0.5</priority><lastmod>2026-12-09</lastmod></url>`,
       // Answers library — crawlable faith-question pages (Google + AI engines)
       `<url><loc>${host}/answers</loc><changefreq>weekly</changefreq><priority>0.9</priority><lastmod>${today}</lastmod></url>`,
       // Bible study pages: /bible, every book intro, every chapter note.
@@ -6976,6 +6979,12 @@ app.get(['/for-churches', '/for-church', '/pastors', '/sermon-prep', '/churches'
 
 // /support: "Help keep kinwove free" (8 Dec 2026). Any amount, one time or
 // monthly, through Stripe (supabase/functions/create-support-checkout).
+app.get(LUKE_ADVENT_PATH, (_req, res) => {
+  res.set('Cache-Control', 'public, max-age=3600');
+  res.type('html').send(renderLukeAdventPage());
+});
+app.get(['/advent-reading-plan', '/luke-advent'], (_req, res) => res.redirect(301, LUKE_ADVENT_PATH));
+
 app.get(['/support', '/give'], (_req, res) => {
   res.set('Cache-Control', 'no-cache').type('html')
     .send(renderSupportPage({ supabaseUrl: SUPABASE_URL ?? '', anonKey: SUPABASE_ANON ?? '' }));
