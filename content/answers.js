@@ -3788,7 +3788,7 @@ ${jsonLd.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
 </style></head><body>
 <div class="bar"><a class="wm" href="${SITE}" aria-label="kinwove">k<span class="wm-i">ı<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 L13.4 9.6 L22 11 L13.4 12.4 L12 23 L10.6 12.4 L2 11 L10.6 9.6 Z" fill="#D4A24A"/></svg></span>nwove</a>${onSupport ? '' : `<a class="sup" href="${SITE}/support">♡ Support kinwove</a>`}</div>
 <main>${bodyHtml}</main>
-${onSupport ? '' : `<div class="sitefoot">kinwove is free because people who can give help those who can’t. <a href="${SITE}/support">Help keep it free →</a></div>`}
+${onSupport ? '' : `<div class="sitefoot">kinwove stays free because people who can give cover those who can’t. <a href="${SITE}/support">Help keep it free →</a></div>`}
 <script>if(window.Capacitor){document.querySelectorAll('.bar a.sup,.sitefoot').forEach(function(e){e.remove()})}</script>
 </body></html>`;
 }

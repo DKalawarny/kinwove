@@ -743,7 +743,7 @@ export default function GuestQuestion({ onSignUp, initialQuestion, landingMode =
             ))}
             {showSupportLine && !busy && (
               <div style={{ margin: '2px 0 14px', fontSize: 13, color: T.inkMuted, lineHeight: 1.5, textAlign: 'center' }}>
-                Glad this helped. kinwove is free because people who can give help those who can’t.{' '}
+                Glad this helped. kinwove stays free because people who can give cover those who can’t.{' '}
                 <a href="/support" style={{ color: T.goldDark, fontWeight: 600, textDecoration: 'none' }}>Help keep it free →</a>
               </div>
             )}

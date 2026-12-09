@@ -2075,7 +2075,7 @@ export default function Chat({
 
           {showSupportLine && !busy && (
             <div style={{ margin: '2px 0 14px', fontSize: 13, color: T.inkMuted, lineHeight: 1.5 }}>
-              Glad this helped. kinwove is free because people who can give help those who can’t.{' '}
+              Glad this helped. kinwove stays free because people who can give cover those who can’t.{' '}
               <a href="/support" onClick={() => track('support_line_tap')} style={{ color: T.goldDark, fontWeight: 600, textDecoration: 'none' }}>Help keep it free →</a>
             </div>
           )}

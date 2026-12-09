@@ -11,7 +11,7 @@ export function renderSupportPage({ supabaseUrl, anonKey }) {
   const canonical = `${SITE}/support`;
   const title = 'Help keep kinwove free';
   const description =
-    'kinwove is a one person start up. Every answer is written live by AI and costs real money. Support any amount, one time or monthly, and keep it free for people looking for Christ.';
+    'kinwove is built by one person, and every answer costs a little to run. Give once or monthly so someone who can\'t afford it can keep asking.';
   const free = PLAN_LIMITS.free.limit;
   const more = PLAN_LIMITS.supporter.limit;
   const min = SUPPORTER_PERK_MIN_DOLLARS;
@@ -74,11 +74,11 @@ export function renderSupportPage({ supabaseUrl, anonKey }) {
     <div class="sp-thanks" id="sp-thanks">
       <div class="sp-kicker">Thank you</div>
       <h1 class="sp-h1" style="margin-top:12px">Thank you. Truly.</h1>
-      <p class="sp-lede">Your support keeps kinwove free for the next person who shows up at midnight with a question they have never asked out loud. A receipt is on its way to your email.</p>
-      <p id="sp-thanks-room" class="sp-perk"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#B8733A" d="M12 1 L13.4 9.6 L22 11 L13.4 12.4 L12 23 L10.6 12.4 L2 11 L10.6 9.6 Z"/></svg><span>Your extra room is on your account now.</span></p>
+      <p class="sp-lede">Your gift keeps kinwove free for the next person who shows up at midnight with a question they've never asked out loud. Your receipt is on its way by email.</p>
+      <p id="sp-thanks-room" class="sp-perk"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#B8733A" d="M12 1 L13.4 9.6 L22 11 L13.4 12.4 L12 23 L10.6 12.4 L2 11 L10.6 9.6 Z"/></svg><span>Your extra questions are on your account now.</span></p>
       <div id="sp-thanks-monthly" class="sp-card" style="display:none;position:static;margin:26px 0">
         <h2 style="font-family:'Fraunces',Georgia,serif;font-weight:500;font-size:24px;margin:0 0 6px">Want to keep it going?</h2>
-        <p style="color:var(--soft);font-size:16.5px;margin:0 0 16px">A small monthly gift keeps kinwove free for the next person, every month, without you having to remember.</p>
+        <p style="color:var(--soft);font-size:16.5px;margin:0 0 16px">A small monthly gift keeps helping, without you having to remember.</p>
         <button type="button" id="sp-make-monthly" style="display:block;width:100%;border:none;cursor:pointer;font-family:system-ui,-apple-system,sans-serif;font-size:16px;font-weight:700;padding:15px;border-radius:999px;background:var(--ink);color:#F5EDD8">Make it monthly →</button>
       </div>
       <p><a class="cta" href="${SITE}/">Back to kinwove →</a></p>
@@ -88,22 +88,22 @@ export function renderSupportPage({ supabaseUrl, anonKey }) {
       <section class="sp-hero">
         <div class="sp-kicker">Support kinwove</div>
         <h1 class="sp-h1">Help keep kinwove free</h1>
-        <p class="sp-lede" id="sp-lede">kinwove is a one person start up. Every answer Ask gives is written live by AI, and every one costs real money to run. Your support keeps it free for people seeking Christ, wherever they are and whatever they can pay.</p>
+        <p class="sp-lede" id="sp-lede">kinwove is built by one person, and every answer Ask writes costs a little to run. When you give, someone who can't afford it can keep asking.</p>
       </section>
 
       <div class="sp-grid">
         <div class="sp-story">
-          <div class="sp-church" id="sp-church" style="display:none">Pastoring is heavy, and most of it happens between Sundays. Somewhere in your church someone is awake at 2am with a question they would never ask out loud, about grief, doubt, a marriage, or whether God is still there. kinwove meets them in that moment, gently and in their own language, and points them back to Scripture and back to you. When your church supports kinwove, you keep that door open for your own people and for anyone in your city who is still looking. And you get room to study, prepare and lead without counting questions.</div>
+          <div class="sp-church" id="sp-church" style="display:none">Pastoring is heavy, and most of it happens between Sundays. Someone in your church is awake at 2am with a question they'd never ask out loud. kinwove meets them there, gently, and points them back to Scripture and back to you. Supporting kinwove keeps that door open for your people and your city, and gives you room to study and prepare without counting questions.</div>
 
           <ul class="sp-points">
-            <li><div class="ic"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="#B8733A" d="M12 1 L13.4 9.6 L22 11 L13.4 12.4 L12 23 L10.6 12.4 L2 11 L10.6 9.6 Z"/></svg></div><div><b>Free for anyone who can't pay</b><span>No paywall. Whatever someone can give, the next person can still ask.</span></div></li>
-            <li><div class="ic"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="#B8733A" d="M12 1 L13.4 9.6 L22 11 L13.4 12.4 L12 23 L10.6 12.4 L2 11 L10.6 9.6 Z"/></svg></div><div><b>There at 2am</b><span>Every answer is written live, any hour, for the questions people don't ask out loud.</span></div></li>
-            <li><div class="ic"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="#B8733A" d="M12 1 L13.4 9.6 L22 11 L13.4 12.4 L12 23 L10.6 12.4 L2 11 L10.6 9.6 Z"/></svg></div><div><b>In their own language</b><span>Ask answers in 49 languages, so no one has to translate their heart first.</span></div></li>
+            <li><div class="ic"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="#B8733A" d="M12 1 L13.4 9.6 L22 11 L13.4 12.4 L12 23 L10.6 12.4 L2 11 L10.6 9.6 Z"/></svg></div><div><b>Free for anyone</b><span>No paywall. Your gift covers someone who can't pay.</span></div></li>
+            <li><div class="ic"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="#B8733A" d="M12 1 L13.4 9.6 L22 11 L13.4 12.4 L12 23 L10.6 12.4 L2 11 L10.6 9.6 Z"/></svg></div><div><b>There any hour</b><span>Someone up at 2am with a question they've never said out loud gets a real answer.</span></div></li>
+            <li><div class="ic"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="#B8733A" d="M12 1 L13.4 9.6 L22 11 L13.4 12.4 L12 23 L10.6 12.4 L2 11 L10.6 9.6 Z"/></svg></div><div><b>In their own language</b><span>Ask answers in 49 languages, so people can ask the way they actually talk.</span></div></li>
           </ul>
 
           <h2>What it pays for</h2>
-          <p>The AI that writes every answer, the servers that keep kinwove running day and night, and the work of bringing it to people in their own language. Nothing about kinwove is behind a paywall, and your support is what keeps it that way.</p>
-          <p class="sp-sign">Thank you for even reading this far.<span>Danny, who started kinwove</span></p>
+          <p>The AI behind every answer and the servers that keep kinwove running. That's it.</p>
+          <p class="sp-sign">Thank you for reading this far.<span>Danny, who started kinwove</span></p>
         </div>
 
         <aside class="sp-card" aria-label="Give">
@@ -123,13 +123,13 @@ export function renderSupportPage({ supabaseUrl, anonKey }) {
           <button type="button" id="sp-go">Give</button>
           <div class="sp-err" id="sp-err"></div>
           <div class="sp-perk"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="#B8733A" d="M12 1 L13.4 9.6 L22 11 L13.4 12.4 L12 23 L10.6 12.4 L2 11 L10.6 9.6 Z"/></svg><span id="sp-room"></span></div>
-          <div class="sp-secure">Secure checkout by Stripe · Cancel monthly anytime</div>
+          <div class="sp-secure">Secure checkout with Stripe · Cancel anytime</div>
         </aside>
       </div>
 
       <div class="sp-fine">
-        Payments go to Sarlia Digital Inc., the Canadian company behind kinwove, through Stripe. kinwove is not a registered charity, so support is not tax deductible at this time.
-        Monthly support can be cancelled anytime: tap Manage on your kinwove profile, or email <a href="mailto:hello@kinwove.com">hello@kinwove.com</a> and we'll cancel it for you.
+        Payments go to Sarlia Digital Inc., the Canadian company behind kinwove, through Stripe. kinwove isn't a registered charity, so gifts aren't tax deductible at this time.
+        You can cancel monthly support anytime from Manage on your kinwove profile, or email <a href="mailto:hello@kinwove.com">hello@kinwove.com</a> and we'll do it for you.
       </div>
     </div>
 
