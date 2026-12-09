@@ -22,27 +22,33 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { user_id, return_url } = await req.json();
-
-    if (!user_id || !return_url) {
-      return new Response(JSON.stringify({ error: 'Missing required fields' }), {
-        status: 400,
+    const { return_url } = await req.json().catch(() => ({}));
+    // Who is asking comes only from their verified sign-in token, never from the
+    // request body: a user_id in the body would let anyone open anyone's billing.
+    const token = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
+    const { data: auth } = token ? await supabase.auth.getUser(token) : { data: null };
+    const userId = auth?.user?.id;
+    if (!userId) {
+      return new Response(JSON.stringify({ error: 'Please sign in again.' }), {
+        status: 401,
         headers: { ...CORS, 'Content-Type': 'application/json' },
       });
     }
+    const safeReturn = typeof return_url === 'string' && /^https:\/\/(www\.)?kinwove\.com(\/|$)/.test(return_url)
+      ? return_url : 'https://www.kinwove.com/';
 
-    // Look up the user's Stripe customer ID
     const { data: profile } = await supabase
       .from('profiles')
       .select('stripe_customer_id')
-      .eq('id', user_id)
+      .eq('id', userId)
       .maybeSingle();
 
     const customerId = profile?.stripe_customer_id;
 
     if (!customerId) {
-      return new Response(JSON.stringify({ error: 'No Stripe customer found for this user' }), {
-        status: 404,
+      // A gifted or promo plan was never paid through Stripe: nothing to manage.
+      return new Response(JSON.stringify({ error: 'Your plan was a gift, so there is no billing to manage.' }), {
+        status: 200,
         headers: { ...CORS, 'Content-Type': 'application/json' },
       });
     }
@@ -51,7 +57,7 @@ Deno.serve(async (req) => {
     // This lets the user update payment method, view invoices, and cancel subscription
     const portalSession = await stripe.billingPortal.sessions.create({
       customer: customerId,
-      return_url,
+      return_url: safeReturn,
     });
 
     return new Response(JSON.stringify({ url: portalSession.url }), {
@@ -60,7 +66,7 @@ Deno.serve(async (req) => {
     });
   } catch (err) {
     console.error('create-portal-session error:', err);
-    return new Response(JSON.stringify({ error: String(err) }), {
+    return new Response(JSON.stringify({ error: 'Could not open billing right now. Email hello@kinwove.com for help.' }), {
       status: 500,
       headers: { ...CORS, 'Content-Type': 'application/json' },
     });
