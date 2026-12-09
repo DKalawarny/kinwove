@@ -102,7 +102,7 @@ export function renderSupportPage({ supabaseUrl, anonKey }) {
           </ul>
 
           <h2>What it pays for</h2>
-          <p>The AI that writes every answer, the servers that keep kinwove running day and night, and the work of bringing it to people in their own language. Most of all, it pays for the people who can't afford to give, so nothing in kinwove sits behind a paywall.</p>
+          <p>Your gift covers the questions of people who can't afford to give, so they can keep asking for free. It also pays for the AI that writes every answer, the servers that keep kinwove running day and night, and the work of bringing it to people in their own language.</p>
           <p class="sp-sign">Thank you for even reading this far.<span>Danny, who started kinwove</span></p>
         </div>
 
