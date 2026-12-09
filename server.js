@@ -1902,7 +1902,9 @@ app.post('/api/chat', optionalAuth, limitEither(
     // Never cache image conversations — every image is unique context.
     // ...and never write one into the shared cache: qa_cache holds question_raw
     // verbatim with no user_id, and a crisis disclosure has no business there.
-    if (isFirstTurn && cacheType && fullText.length > 0 && !hasUrlContext && !hasImages && !crisisBypass && !personalRecall) {
+    // ...nor an answer shaped by what Ask remembers about this person (ai_memory):
+    // it can carry their situation, and the next person to ask the same words would get it.
+    if (isFirstTurn && cacheType && fullText.length > 0 && !hasUrlContext && !hasImages && !crisisBypass && !personalRecall && !memoryContext) {
       writeCacheEntry({ personType: cacheType, question: lastUserMsg, answer: fullText, model });
     }
     logQaEvent({
