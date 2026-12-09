@@ -33,6 +33,8 @@ async function ask(system, user) {
     system,
     messages: [{ role: 'user', content: user }],
   });
+  usageIn += (r.usage?.input_tokens ?? 0) + (r.usage?.cache_read_input_tokens ?? 0) + (r.usage?.cache_creation_input_tokens ?? 0);
+  usageOut += r.usage?.output_tokens ?? 0;
   if (r.stop_reason === 'refusal') throw new Error('refused');
   const text = r.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
   const json = text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1);
@@ -97,7 +99,12 @@ async function doLanguage(lang, source) {
 }
 
 const missingOnly = process.argv.includes('--missing');
+// --keys=a,b,c translates only those strings (9 Dec 2026: the app strings are
+// still English-only in 46 languages, so a plain --missing run is ~12,000 strings).
+const keysArg = process.argv.find((a) => a.startsWith('--keys='));
+const onlyKeys = keysArg ? keysArg.slice(7).split(',').filter(Boolean) : null;
 const only = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+let usageIn = 0, usageOut = 0;
 const todo = LANGUAGES.filter((l) => l.code !== 'en' && (only.length ? only.includes(l.code) : true));
 const report = [];
 let next = 0;
@@ -106,7 +113,7 @@ async function worker() {
     const lang = todo[next++];
     try {
       const existing = missingOnly && existsSync(OUT(lang.code)) ? JSON.parse(readFileSync(OUT(lang.code), 'utf8')) : {};
-      const source = Object.fromEntries(Object.entries(STRINGS_EN).filter(([k]) => !(k in existing)));
+      const source = Object.fromEntries(Object.entries(STRINGS_EN).filter(([k]) => !(k in existing) && (!onlyKeys || onlyKeys.includes(k))));
       if (!Object.keys(source).length) { report.push(`${lang.code.padEnd(6)} ok, nothing missing`); console.log(report.at(-1)); continue; }
       const { out: fresh, flagged } = await doLanguage(lang, source);
       const out = { ...existing, ...fresh };
@@ -124,3 +131,4 @@ async function worker() {
 }
 await Promise.all(Array.from({ length: 6 }, worker));
 console.log(`\n${report.filter((r) => r.includes(' ok')).length}/${todo.length} languages written`);
+console.log(`tokens in ${usageIn} out ${usageOut}`);
