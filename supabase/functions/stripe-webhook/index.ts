@@ -57,6 +57,11 @@ async function syncSeatBlocks(userIdOrCustomer: { userId?: string; customerId?: 
 // is in the future. Church gifts carry support_church_id, never church_id, so
 // the church-plan code below can't mistake one for a Base/Pro subscription.
 const DAY = 86400000;
+// Support of at least $5 CAD earns the room (planConfig SUPPORTER_PERK_MIN_DOLLARS);
+// less is a plain thank you. Read from what Stripe charged, never from metadata.
+const PERK_MIN_CENTS = 500;
+const subEarnsPerk = (sub: Stripe.Subscription) =>
+  (sub.items?.data?.[0]?.price?.unit_amount ?? 0) * (sub.items?.data?.[0]?.quantity ?? 1) >= PERK_MIN_CENTS;
 
 async function setSupporterUntil(userId: string, until: Date, exact: boolean) {
   const { data: p } = await supabase.from('profiles').select('supporter_until').eq('id', userId).maybeSingle();
@@ -73,6 +78,7 @@ async function handleSupportEvent(event: Stripe.Event): Promise<boolean> {
     const userId = session.metadata?.supabase_user_id || null;
     if (!userId) return true; // a guest gift: thank you, nothing to unlock
     if (session.mode === 'payment') {
+      if ((session.amount_total ?? 0) < PERK_MIN_CENTS) return true; // under $5: thank you only
       // One-time: 31 days of room, stacked on top of any room still left.
       const { data: p } = await supabase.from('profiles').select('supporter_until').eq('id', userId).maybeSingle();
       const from = Math.max(Date.now(), p?.supporter_until ? new Date(p.supporter_until).getTime() : 0);
@@ -80,7 +86,7 @@ async function handleSupportEvent(event: Stripe.Event): Promise<boolean> {
     } else if (session.mode === 'subscription' && session.subscription) {
       const subId = typeof session.subscription === 'string' ? session.subscription : session.subscription.id;
       const sub = await stripe.subscriptions.retrieve(subId);
-      await setSupporterUntil(userId, new Date(sub.current_period_end * 1000 + 3 * DAY), false);
+      if (subEarnsPerk(sub)) await setSupporterUntil(userId, new Date(sub.current_period_end * 1000 + 3 * DAY), false);
     }
     return true;
   }
@@ -95,7 +101,7 @@ async function handleSupportEvent(event: Stripe.Event): Promise<boolean> {
     const sub = await stripe.subscriptions.retrieve(subId);
     if (sub.metadata?.support !== 'true') return false;
     const userId = sub.metadata?.supabase_user_id;
-    if (userId) await setSupporterUntil(userId, new Date(sub.current_period_end * 1000 + 3 * DAY), false);
+    if (userId && subEarnsPerk(sub)) await setSupporterUntil(userId, new Date(sub.current_period_end * 1000 + 3 * DAY), false);
     return true;
   }
   if (event.type === 'customer.subscription.updated' || event.type === 'customer.subscription.deleted') {

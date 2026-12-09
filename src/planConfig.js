@@ -23,6 +23,10 @@ export const PLAN_LIMITS = {
   expired:           { period: 'monthly',       limit: 0   },  // gated
 };
 
+// Support of at least this much (CAD, one time or monthly) earns the supporter
+// room; less is a plain thank you. The webhook and checkout use the same 5.
+export const SUPPORTER_PERK_MIN_DOLLARS = 5;
+
 // Monthly AI sermon-generation caps.
 export const SERMON_PAID_LIMITS = {
   church_base: 250,

@@ -3,7 +3,7 @@
 // (Sarlia Digital is not a charity, nothing is tax deductible); no em dashes;
 // signed Danny. Not linked from the iPhone app (Apple 3.1.1); see MePanel/AiLimitWall.
 import { shell, esc } from './answers.js';
-import { PLAN_LIMITS } from '../src/planConfig.js';
+import { PLAN_LIMITS, SUPPORTER_PERK_MIN_DOLLARS } from '../src/planConfig.js';
 
 const SITE = 'https://www.kinwove.com';
 
@@ -14,6 +14,7 @@ export function renderSupportPage({ supabaseUrl, anonKey }) {
     'kinwove is a one person start up. Every answer is written live by AI and costs real money. Support any amount, one time or monthly, and keep it free for people looking for Christ.';
   const free = PLAN_LIMITS.free.limit;
   const more = PLAN_LIMITS.supporter.limit;
+  const min = SUPPORTER_PERK_MIN_DOLLARS;
   const ref = (supabaseUrl.match(/https:\/\/([^.]+)\./) || [])[1] || '';
 
   const bodyHtml = `
@@ -36,7 +37,7 @@ export function renderSupportPage({ supabaseUrl, anonKey }) {
       <div class="cat">Thank you</div>
       <h1>Thank you. Truly.</h1>
       <div class="answer">Your support keeps kinwove free for the next person who shows up at midnight with a question they have never asked out loud. A receipt is on its way to your email.</div>
-      <p id="sp-thanks-room">If you were signed in, your extra room is on your account now (${more} questions a week instead of ${free}).</p>
+      <p id="sp-thanks-room">Your extra room is on your account now (${more} questions a week instead of ${free}).</p>
       <p><a class="cta" href="${SITE}/">Back to kinwove →</a></p>
     </div>
 
@@ -110,9 +111,9 @@ export function renderSupportPage({ supabaseUrl, anonKey }) {
           .catch(function(){ return null; });
       }
       $('sp-room').innerHTML = token
-        ? 'Supporters get ${more} questions a week instead of ${free}, on the account you are signed in to.'
-        : 'Supporters get ${more} questions a week instead of ${free}. <a href="/" style="color:var(--gold)">Sign in first</a> if you want that on your account.';
-      if (!token) $('sp-thanks-room').style.display = 'none';
+        ? 'Give $${min} or more and get ${more} questions a week instead of ${free}, on the account you are signed in to.'
+        : 'Give $${min} or more and get ${more} questions a week instead of ${free}. <a href="/" style="color:var(--gold)">Sign in first</a> if you want that on your account.';
+      if (!token || !/[?&]room=1/.test(location.search)) $('sp-thanks-room').style.display = 'none';
 
       function pick(row, attr, val){ [].forEach.call($(row).children, function(b){ b.classList.toggle('on', b.getAttribute(attr) === String(val)); }); }
       function drawAmounts(){

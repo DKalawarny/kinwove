@@ -5,6 +5,7 @@ import { supabase } from './supabase.js';
 import { PAYMENTS_LIVE } from './usePlan.js';
 import { KinwoveStar } from './components/brand/KinwoveStar.jsx';
 import { isNativeApp } from './native.js';
+import { SUPPORTER_PERK_MIN_DOLLARS } from './planConfig.js';
 
 // ── Promo code redemption ─────────────────────────────────────────────────────
 export function PromoCodeInput({ onSuccess }) {
@@ -290,7 +291,7 @@ export default function AiLimitWall({ plan, panelMode, onTopupSuccess }) {
               {plan !== 'supporter' && !isNativeApp && (
                 <div>
                   <a href="/support" style={{ ...ctaStyle(T.ink), display: 'inline-block', textDecoration: 'none' }}>Support kinwove for more room \u2192</a>
-                  <div style={{ fontSize: 12, color: T.inkMuted, marginTop: 8 }}>Any amount, and supporters get {PLAN_LIMITS.supporter.limit} questions a week.</div>
+                  <div style={{ fontSize: 12, color: T.inkMuted, marginTop: 8 }}>Give ${SUPPORTER_PERK_MIN_DOLLARS} or more and get {PLAN_LIMITS.supporter.limit} questions a week.</div>
                 </div>
               )}
             </div>

@@ -21,6 +21,7 @@ const supabase = createClient(
 const SITE = 'https://www.kinwove.com';
 const MIN_DOLLARS = 2;     // below this the card fee eats most of it
 const MAX_DOLLARS = 2000;  // a typo guard, not a judgement
+const PERK_MIN_DOLLARS = 5; // planConfig SUPPORTER_PERK_MIN_DOLLARS: less is a plain thank you
 
 const CORS = {
   'Access-Control-Allow-Origin':  '*',
@@ -94,7 +95,7 @@ Deno.serve(async (req) => {
       ...(monthly
         ? { subscription_data: { metadata } }
         : { payment_intent_data: { metadata, description: name } }),
-      success_url: `${SITE}/support?thanks=1`,
+      success_url: `${SITE}/support?thanks=1${userId && dollars >= PERK_MIN_DOLLARS ? '&room=1' : ''}`,
       cancel_url:  `${SITE}/support`,
     });
 

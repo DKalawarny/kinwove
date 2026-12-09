@@ -1834,8 +1834,10 @@ app.post('/api/chat', optionalAuth, limitEither(
         ? 'claude-sonnet-4-6'
         : 'claude-haiku-4-5-20251001';
     } else {
-      // Free: Haiku only
-      model = 'claude-haiku-4-5-20251001';
+      // Free + supporters: Haiku for everyday questions, Sonnet for the hard ones
+      // (suffering, doubt, salvation, long messages). 8 Dec: about 1 in 45
+      // signed-in follow-ups qualified, so the depth costs little.
+      model = isDeepTheology ? 'claude-sonnet-4-6' : 'claude-haiku-4-5-20251001';
     }
 
     // The first answer is the "I need this" moment — never serve it on the cheapest
