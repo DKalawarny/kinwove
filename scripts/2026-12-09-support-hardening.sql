@@ -56,4 +56,5 @@ commit;
 
 -- Run ONLY after the code that no longer reads supporter_tier is live (server.js
 -- select, webhook): dropping it first would make every plan lookup fail.
--- alter table public.profiles drop column if exists supporter_tier;
+-- APPLIED 9 Dec after 685279b was live (lock trigger recreated without it):
+alter table public.profiles drop column if exists supporter_tier;
