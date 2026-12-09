@@ -87,7 +87,7 @@ Deno.serve(async (req) => {
         price_data: {
           currency: 'cad',
           unit_amount: dollars * 100,
-          product_data: { name, description: 'Paid to Sarlia Digital Inc. (kinwove). Not a charity, so not tax deductible.' },
+          product_data: { name, description: 'Paid to Sarlia Digital Inc. (kinwove). Not a registered charity, so not tax deductible at this time.' },
           ...(monthly ? { recurring: { interval: 'month' as const } } : {}),
         },
       }],

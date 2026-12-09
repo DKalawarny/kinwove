@@ -72,7 +72,7 @@ export function renderSupportPage({ supabaseUrl, anonKey }) {
       <p>Thank you for even reading this far.<br>Danny, who started kinwove</p>
 
       <div class="sp-fine">
-        Payments go to Sarlia Digital Inc., the Canadian company behind kinwove, through Stripe. kinwove is not a registered charity, so support is not tax deductible.
+        Payments go to Sarlia Digital Inc., the Canadian company behind kinwove, through Stripe. kinwove is not a registered charity, so support is not tax deductible at this time.
         Monthly support can be cancelled anytime: tap Manage on your kinwove profile, or email <a href="mailto:hello@kinwove.com" style="color:var(--gold)">hello@kinwove.com</a> and we'll cancel it for you.
       </div>
     </div>

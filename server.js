@@ -25,6 +25,7 @@ import { renderSupportPage } from './content/support.js';
 import { BIBLE_UPDATED, bibleSitemapEntries, resolveBiblePath, renderChapterPage, renderBookPage, renderBibleIndex, renderStudyGuidePage, renderSmallGroupVideoPage, VIDEO_PAGE, resolveShortLink, resolveQuestionLink } from './content/bible.js';
 import { PLAN_LIMITS, churchHasAccess, TRIAL_DAYS, effectivePersonalPlan } from './src/planConfig.js';
 import { LOOKS_BACKWARD, ASKS_TO_SAVE } from './src/recallTriggers.js';
+import { isPersonalQuestion } from './src/personalQuestion.js';
 import { auditAnswer, AUDIT_RULES } from './src/askAudit.js';
 import { missingEmails } from './src/emailWatch.js';
 import { plainDashes } from './src/lib/plainDashes.js';
@@ -1740,7 +1741,8 @@ app.post('/api/chat', optionalAuth, limitEither(
   const cacheType = groundCommentary ? (researchIsStock ? `research-v2:${researchVersionName}` : null) : personType;
   // "Fresh answer": the pastor asked for a new take, so skip the saved copy this once
   const wantsFresh = groundCommentary && req.body?.fresh === true;
-  if (isFirstTurn && cacheType && !hasImages && !internal && !crisisBypass && !wantsFresh && !personalRecall) {
+  const personalQuestion = isPersonalQuestion(lastUserMsg);
+  if (isFirstTurn && cacheType && !hasImages && !internal && !crisisBypass && !wantsFresh && !personalRecall && !personalQuestion) {
     const cached = await lookupCachedAnswer(cacheType, lastUserMsg);
     if (cached?.answer) {
       send('cache_hit', { id: cached.id });
@@ -1904,7 +1906,7 @@ app.post('/api/chat', optionalAuth, limitEither(
     // verbatim with no user_id, and a crisis disclosure has no business there.
     // ...nor an answer shaped by what Ask remembers about this person (ai_memory):
     // it can carry their situation, and the next person to ask the same words would get it.
-    if (isFirstTurn && cacheType && fullText.length > 0 && !hasUrlContext && !hasImages && !crisisBypass && !personalRecall && !memoryContext) {
+    if (isFirstTurn && cacheType && fullText.length > 0 && !hasUrlContext && !hasImages && !crisisBypass && !personalRecall && !memoryContext && !personalQuestion) {
       writeCacheEntry({ personType: cacheType, question: lastUserMsg, answer: fullText, model });
     }
     logQaEvent({
