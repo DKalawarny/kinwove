@@ -1041,10 +1041,13 @@ export default function Chat({
 
   // The quiet support line (src/supportLine.js): free plan only, website only.
   const [showSupportLine, setShowSupportLine] = useState(false);
-  function maybeShowSupportLine(userMsg, userCount) {
+  function maybeShowSupportLine(userMsg, userTexts) {
     if (isNativeApp) return;
     if (session && effectivePersonalPlan(profile) !== 'free') return;
-    if (TENDER_RE.test(userMsg ?? '')) tenderRef.current = true;
+    // Every message in the thread, not just the newest: a conversation reopened
+    // from history starts with tenderRef false (audit, 9 Dec).
+    if (userTexts.some((t) => TENDER_RE.test(t))) tenderRef.current = true;
+    const userCount = userTexts.length;
     if (takeSupportLine({ helped: THANKS_RE.test(userMsg ?? '') || userCount >= 3, tender: tenderRef.current })) setShowSupportLine(true);
   }
 
@@ -1471,7 +1474,8 @@ export default function Chat({
         fetchSuggestions(finalMsgs);
         const lastUser = next.filter((m) => m.role === 'user').at(-1)?.content ?? '';
         maybeShowNudge(typeof lastUser === 'string' ? lastUser : prompt);
-        maybeShowSupportLine(typeof lastUser === 'string' ? lastUser : prompt, next.filter((m) => m.role === 'user').length);
+        maybeShowSupportLine(typeof lastUser === 'string' ? lastUser : prompt,
+          next.filter((m) => m.role === 'user').map((m) => (typeof m.content === 'string' ? m.content : '')));
       }
     }
   }

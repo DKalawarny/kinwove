@@ -58,14 +58,17 @@ Deno.serve(async (req) => {
     let customerId: string | undefined;
     let churchId: string | null = null;
     if (userId) {
-      const { data: profile } = await supabase.from('profiles')
+      const { data: profile, error: readErr } = await supabase.from('profiles')
         .select('stripe_customer_id, church_id').eq('id', userId).maybeSingle();
+      // Never guess on a failed read: making a new customer here would replace a
+      // paying subscriber's real one (audit, 9 Dec).
+      if (readErr) throw readErr;
       churchId = forChurch ? (profile?.church_id ?? null) : null;
       customerId = profile?.stripe_customer_id ?? undefined;
       if (!customerId) {
         const customer = await stripe.customers.create({ email, metadata: { supabase_user_id: userId } });
         customerId = customer.id;
-        await supabase.from('profiles').update({ stripe_customer_id: customerId }).eq('id', userId);
+        await supabase.from('profiles').update({ stripe_customer_id: customerId }).eq('id', userId).is('stripe_customer_id', null);
       }
     }
 
@@ -80,6 +83,9 @@ Deno.serve(async (req) => {
     const name = monthly ? 'Monthly support for kinwove' : 'Support for kinwove';
     const session = await stripe.checkout.sessions.create({
       mode: monthly ? 'subscription' : 'payment',
+      // Cards only (Apple Pay and Google Pay are cards): no slow bank debits, so room
+      // is only ever given for money that has actually come in.
+      payment_method_types: ['card'],
       ...(customerId ? { customer: customerId } : monthly ? {} : { customer_creation: 'always' as const }),
       ...(userId ? { client_reference_id: userId } : {}),
       line_items: [{

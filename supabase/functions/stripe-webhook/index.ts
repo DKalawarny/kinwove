@@ -63,23 +63,48 @@ const PERK_MIN_CENTS = 500;
 const subEarnsPerk = (sub: Stripe.Subscription) =>
   (sub.items?.data?.[0]?.price?.unit_amount ?? 0) * (sub.items?.data?.[0]?.quantity ?? 1) >= PERK_MIN_CENTS;
 
-// A church gift of $50+ (planConfig SUPPORTER_CHURCH_MIN_DOLLARS) gives the giver
-// 'church' room; a later smaller gift never lowers room that is still running.
-const CHURCH_TIER_MIN_CENTS = 5000;
-const tierFor = (who: string | undefined, cents: number) =>
-  who === 'church' && cents >= CHURCH_TIER_MIN_CENTS ? 'church' : 'person';
+// A church gift of $50+ (planConfig SUPPORTER_CHURCH_MIN_DOLLARS) also extends
+// supporter_church_until (1000/week). That date only ever moves for church gifts,
+// so smaller gifts can never keep church room going (audit, 9 Dec).
+const CHURCH_MIN_CENTS = 5000;
 const subCents = (sub: Stripe.Subscription) =>
   (sub.items?.data?.[0]?.price?.unit_amount ?? 0) * (sub.items?.data?.[0]?.quantity ?? 1);
+const isChurchGift = (who: string | undefined, cents: number) => who === 'church' && cents >= CHURCH_MIN_CENTS;
 
-async function setSupporterUntil(userId: string, until: Date, exact: boolean, tier: 'person' | 'church') {
-  const { data: p } = await supabase.from('profiles').select('supporter_until, supporter_tier').eq('id', userId).maybeSingle();
-  const current = p?.supporter_until ? new Date(p.supporter_until).getTime() : 0;
-  const next = exact ? until.getTime() : Math.max(current, until.getTime());
-  const keepChurch = p?.supporter_tier === 'church' && current > Date.now();
-  await supabase.from('profiles').update({
-    supporter_until: new Date(next).toISOString(),
-    supporter_tier: keepChurch ? 'church' : tier,
-  }).eq('id', userId);
+// Stripe can deliver the same event more than once. Each checkout session or
+// invoice becomes room exactly once: claim its id first (primary key), and give
+// the claim back if granting fails so Stripe's retry can try again.
+async function claimGrant(id: string, userId: string): Promise<boolean> {
+  const { error } = await supabase.from('support_grants').insert({ id, user_id: userId });
+  if (!error) return true;
+  if (error.code === '23505') return false; // already handled
+  throw error;
+}
+async function releaseGrant(id: string) {
+  await supabase.from('support_grants').delete().eq('id', id);
+}
+
+// stackDays: one-time gift, added on top of whatever room is left.
+// until: monthly gift, room runs to that date (never shortened).
+async function grantRoom(userId: string, church: boolean, opts: { stackDays?: number; until?: Date }) {
+  const { data: p, error } = await supabase.from('profiles')
+    .select('supporter_until, supporter_church_until').eq('id', userId).maybeSingle();
+  if (error) throw error;
+  const now = Date.now();
+  const at = (d: string | null | undefined) => (d ? new Date(d).getTime() : 0);
+  const next = (cur: number) => opts.stackDays
+    ? Math.max(now, cur) + opts.stackDays * DAY
+    : Math.max(cur, opts.until!.getTime());
+  const update: Record<string, string> = { supporter_until: new Date(next(at(p?.supporter_until))).toISOString() };
+  if (church) update.supporter_church_until = new Date(next(at(p?.supporter_church_until))).toISOString();
+  const { error: e2 } = await supabase.from('profiles').update(update).eq('id', userId);
+  if (e2) throw e2;
+}
+
+async function grantOnce(id: string, userId: string, church: boolean, opts: { stackDays?: number; until?: Date }) {
+  if (!(await claimGrant(id, userId))) return;
+  try { await grantRoom(userId, church, opts); }
+  catch (e) { await releaseGrant(id); throw e; }
 }
 
 // Returns true when the event was a support gift (handled or deliberately ignored).
@@ -89,16 +114,18 @@ async function handleSupportEvent(event: Stripe.Event): Promise<boolean> {
     if (session.metadata?.support !== 'true') return false;
     const userId = session.metadata?.supabase_user_id || null;
     if (!userId) return true; // a guest gift: thank you, nothing to unlock
+    if (session.payment_status !== 'paid') return true; // checkout is card-only, so this should not happen
     if (session.mode === 'payment') {
-      if ((session.amount_total ?? 0) < PERK_MIN_CENTS) return true; // under $5: thank you only
-      // One-time: 31 days of room, stacked on top of any room still left.
-      const { data: p } = await supabase.from('profiles').select('supporter_until').eq('id', userId).maybeSingle();
-      const from = Math.max(Date.now(), p?.supporter_until ? new Date(p.supporter_until).getTime() : 0);
-      await setSupporterUntil(userId, new Date(from + 31 * DAY), true, tierFor(session.metadata?.who, session.amount_total ?? 0));
+      const cents = session.amount_total ?? 0;
+      if (cents < PERK_MIN_CENTS) return true; // under $5: thank you only
+      await grantOnce(session.id, userId, isChurchGift(session.metadata?.who, cents), { stackDays: 31 });
     } else if (session.mode === 'subscription' && session.subscription) {
       const subId = typeof session.subscription === 'string' ? session.subscription : session.subscription.id;
       const sub = await stripe.subscriptions.retrieve(subId);
-      if (subEarnsPerk(sub)) await setSupporterUntil(userId, new Date(sub.current_period_end * 1000 + 3 * DAY), false, tierFor(sub.metadata?.who, subCents(sub)));
+      if (subEarnsPerk(sub)) {
+        await grantOnce(session.id, userId, isChurchGift(sub.metadata?.who, subCents(sub)),
+          { until: new Date(sub.current_period_end * 1000 + 3 * DAY) });
+      }
     }
     return true;
   }
@@ -113,7 +140,10 @@ async function handleSupportEvent(event: Stripe.Event): Promise<boolean> {
     const sub = await stripe.subscriptions.retrieve(subId);
     if (sub.metadata?.support !== 'true') return false;
     const userId = sub.metadata?.supabase_user_id;
-    if (userId && subEarnsPerk(sub)) await setSupporterUntil(userId, new Date(sub.current_period_end * 1000 + 3 * DAY), false, tierFor(sub.metadata?.who, subCents(sub)));
+    if (userId && subEarnsPerk(sub)) {
+      await grantOnce(invoice.id, userId, isChurchGift(sub.metadata?.who, subCents(sub)),
+        { until: new Date(sub.current_period_end * 1000 + 3 * DAY) });
+    }
     return true;
   }
   if (event.type === 'customer.subscription.updated' || event.type === 'customer.subscription.deleted') {

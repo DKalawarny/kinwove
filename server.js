@@ -23,7 +23,7 @@ const TRANSLATED = { fa: ANSWERS_FA_BY_SLUG, es: ANSWERS_ES_BY_SLUG, pt: ANSWERS
 import { ANSWERS, ANSWERS_BY_SLUG, renderAnswerPage, renderAnswerIndex, renderForChurchesPage } from './content/answers.js';
 import { renderSupportPage } from './content/support.js';
 import { BIBLE_UPDATED, bibleSitemapEntries, resolveBiblePath, renderChapterPage, renderBookPage, renderBibleIndex, renderStudyGuidePage, renderSmallGroupVideoPage, VIDEO_PAGE, resolveShortLink, resolveQuestionLink } from './content/bible.js';
-import { PLAN_LIMITS, churchHasAccess, TRIAL_DAYS, effectivePersonalPlan } from './src/planConfig.js';
+import { PLAN_LIMITS, churchHasAccess, TRIAL_DAYS, effectivePersonalPlan, weeklyRoom } from './src/planConfig.js';
 import { LOOKS_BACKWARD, ASKS_TO_SAVE } from './src/recallTriggers.js';
 import { isPersonalQuestion } from './src/personalQuestion.js';
 import { auditAnswer, AUDIT_RULES } from './src/askAudit.js';
@@ -1332,7 +1332,7 @@ async function getServerPlan(userId) {
   if (!userId || !SUPABASE_URL || !SUPABASE_SERVICE_KEY) return 'free';
   try {
     const headers = { apikey: SUPABASE_SERVICE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_KEY}` };
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${userId}&select=plan,gift_expires_at,stripe_subscription_id,supporter_until,supporter_tier&limit=1`, { headers });
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${userId}&select=plan,gift_expires_at,stripe_subscription_id,supporter_until,supporter_church_until&limit=1`, { headers });
     const [row] = await r.json();
     // A lapsed promo/gift grant reads as free here, so the quota actually drops
     // back. Paying subscribers are excluded inside effectivePersonalPlan.
@@ -1349,6 +1349,10 @@ async function getServerPlan(userId) {
       const [role] = await rr.json().catch(() => []);
       church = role?.churches ?? null;
     }
+    // A supporter who is also a pastor gets whichever gives more room: a pastor
+    // who gives $50 as a church must not be held to the church trial's 200/month.
+    const better = (churchPlan) =>
+      personal !== 'free' && weeklyRoom(personal) > weeklyRoom(churchPlan) ? personal : churchPlan;
     if (church) {
       const trialEnd = church.trial_started_at ? new Date(church.trial_started_at).getTime() + TRIAL_DAYS * 86400000 : 0;
       const daysLeft = Math.max(0, Math.ceil((trialEnd - Date.now()) / 86400000));
@@ -1357,8 +1361,8 @@ async function getServerPlan(userId) {
       // inside their own dashboard — with no way out. usePlan.js already keeps
       // the tools unlocked in that case; without this the two disagreed, and the
       // server quietly won. Same env var drives both sides.
-      if (!PAYMENTS_LIVE && church.plan === 'trial') return 'trial';
-      if (churchHasAccess(church.plan, daysLeft)) return church.plan === 'active' ? 'church_base' : church.plan;
+      if (!PAYMENTS_LIVE && church.plan === 'trial') return better('trial');
+      if (churchHasAccess(church.plan, daysLeft)) return better(church.plan === 'active' ? 'church_base' : church.plan);
     }
     return personal;
   } catch { return 'free'; }

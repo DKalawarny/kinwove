@@ -15,7 +15,7 @@ export const TRIAL_DAYS = 35;
 export const PLAN_LIMITS = {
   free:              { period: 'weekly',        limit: 50  },  // 50 free questions/week during beta (was 5; Daniel, 3 Nov)
   supporter:         { period: 'weekly',        limit: 200 },  // gave through /support (8 Dec): free plan + more room, see profiles.supporter_until
-  supporter_church:  { period: 'weekly',        limit: 1000 },  // gave $50+ as a church through /support (profiles.supporter_tier = 'church')
+  supporter_church:  { period: 'weekly',        limit: 1000 },  // gave $50+ as a church through /support (until profiles.supporter_church_until)
   trial:             { period: 'church-trial',  limit: 200 },  // church 5-week trial taste
   premium:           { period: 'monthly',       limit: 200 },  // Individual
   premium_plus:      { period: 'monthly',       limit: 270 },  // Individual Pro
@@ -55,9 +55,19 @@ export function effectivePersonalPlan(profile) {
   if (plan !== 'free') return plan;
   // Someone who gave through /support gets more room while their gift lasts.
   // Only the Stripe webhook writes supporter_until (locked against the app).
-  const until = profile?.supporter_until;
-  if (!(until && new Date(until).getTime() > Date.now())) return 'free';
-  return profile?.supporter_tier === 'church' ? 'supporter_church' : 'supporter';
+  // Church gifts of $50+ carry their own end date (supporter_church_until):
+  // when it passes, the person drops to the supporter room, never kept up by
+  // smaller gifts.
+  const running = (d) => !!d && new Date(d).getTime() > Date.now();
+  if (running(profile?.supporter_church_until)) return 'supporter_church';
+  return running(profile?.supporter_until) ? 'supporter' : 'free';
+}
+
+// Questions a plan allows per week, so a weekly and a monthly plan can be
+// compared (a supporter who is also a pastor gets whichever is bigger).
+export function weeklyRoom(plan) {
+  const cfg = PLAN_LIMITS[plan] ?? PLAN_LIMITS.free;
+  return cfg.period === 'weekly' ? cfg.limit : cfg.limit * 12 / 52;
 }
 
 function grantedOrPaidPlan(profile) {

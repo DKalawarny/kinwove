@@ -15,6 +15,11 @@ test('questions that tell the asker\'s own story are never shared', () => {
     "I'm going through a hard time with my faith",
     'I was abused as a child, can I forgive?',
     'x'.repeat(401),
+    "I'm pregnant and not married, will God forgive me?",
+    "I'm gay, does God still love me?",
+    'I am divorced, can I remarry?',
+    'I had an abortion years ago',
+    'I have cancer and I am scared',
   ]) assert.ok(isPersonalQuestion(q), q);
 });
 
@@ -29,5 +34,8 @@ test('general questions are still shared and reused', () => {
     'What did Paul say about family and salvation',
     'Is it okay to be angry at God?',
     'How do I forgive someone who hurt me?',
+    'What does the Bible say about divorce?',
+    'Is being gay a sin?',
+    'I am curious what Romans 8 means',
   ]) assert.ok(!isPersonalQuestion(q), q);
 });

@@ -95,8 +95,17 @@ test('supporting never downgrades a live paid or granted plan', () => {
 });
 
 test('a church supporter ($50+ church gift) gets the church supporter cap', () => {
-  assert.equal(effectivePersonalPlan({ plan: 'free', supporter_until: FUTURE, supporter_tier: 'church' }), 'supporter_church');
+  assert.equal(effectivePersonalPlan({ plan: 'free', supporter_until: FUTURE, supporter_church_until: FUTURE }), 'supporter_church');
   assert.ok(PLAN_LIMITS.supporter_church.limit > PLAN_LIMITS.supporter.limit);
-  assert.equal(effectivePersonalPlan({ plan: 'free', supporter_until: PAST, supporter_tier: 'church' }), 'free');
-  assert.equal(effectivePersonalPlan({ plan: 'free', supporter_until: FUTURE, supporter_tier: 'person' }), 'supporter');
+  assert.equal(effectivePersonalPlan({ plan: 'free', supporter_until: PAST, supporter_church_until: PAST }), 'free');
+  // church room ran out, a later $5 gift keeps only the supporter room
+  assert.equal(effectivePersonalPlan({ plan: 'free', supporter_until: FUTURE, supporter_church_until: PAST }), 'supporter');
+  assert.equal(effectivePersonalPlan({ plan: 'free', supporter_until: FUTURE }), 'supporter');
+});
+
+test('weekly room compares weekly and monthly plans fairly', async () => {
+  const { weeklyRoom } = await import('../src/planConfig.js');
+  assert.ok(weeklyRoom('supporter_church') > weeklyRoom('trial'));
+  assert.ok(weeklyRoom('supporter') > weeklyRoom('trial'));
+  assert.equal(weeklyRoom('free'), PLAN_LIMITS.free.limit);
 });
