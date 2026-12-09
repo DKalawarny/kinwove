@@ -116,7 +116,7 @@ export function renderSupportPage({ supabaseUrl, anonKey }) {
       }
       function roomNote(){
         if (st.who === 'church') {
-          $('sp-room').innerHTML = 'A church gift of $${churchMin} or more, one time or monthly, gives the person giving ${churchMore.toLocaleString('en-US')} questions a week for sermon prep, group studies and the questions your people bring you.' + (token ? '' : ' <a href="/" style="color:var(--gold)">Sign in first</a> so it lands on your account.');
+          $('sp-room').innerHTML = 'Thank you for carrying this with us. A gift of $${churchMin} or more a month gives you ${churchMore.toLocaleString('en-US')} questions a week, room to prepare sermons, lead studies and care for the people who bring you their hardest questions. Giving once instead? The same room is yours for a month.' + (token ? '' : ' <a href="/" style="color:var(--gold)">Sign in first</a> so it lands on your account.');
           return;
         }
         $('sp-room').innerHTML = token
