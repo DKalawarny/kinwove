@@ -171,14 +171,16 @@ export function renderSupportPage({ supabaseUrl, anonKey }) {
           })
           .catch(function(){ return null; });
       }
+      // What they get as thanks, matched to what they picked. The why lives in
+      // the points beside the card, so this says one thing only.
       function roomNote(){
-        if (st.who === 'church') {
-          $('sp-room').innerHTML = 'Thank you for carrying this with us. Your gift keeps kinwove free for people who could never pay for it. A gift of $${churchMin} or more a month gives you ${churchMore.toLocaleString('en-US')} questions a week, room to prepare sermons, lead studies and care for the people who bring you their hardest questions. Giving once instead? The same room is yours for a month.' + (token ? '' : ' <a href="/" style="color:var(--gold)">Sign in first</a> so it lands on your account.');
-          return;
-        }
-        $('sp-room').innerHTML = token
-        ? 'Thank you for helping keep kinwove free. What you give lets someone who can’t afford it ask freely. A gift of $${min} or more a month gives you ${more} questions a week instead of ${free}. Giving once instead? The same room is yours for a month.'
-        : 'Thank you for helping keep kinwove free. What you give lets someone who can’t afford it ask freely. A gift of $${min} or more a month gives you ${more} questions a week instead of ${free}. Giving once instead? The same room is yours for a month. <a href="/" style="color:var(--gold)">Sign in first</a> so it lands on your account.';
+        var church = st.who === 'church', monthly = st.when === 'month';
+        var cut = church ? ${churchMin} : ${min};
+        var room = church ? '${churchMore.toLocaleString('en-US')} questions a week' : '${more} questions a week instead of ${free}';
+        var text = monthly
+          ? 'As our thanks, while you give $' + cut + ' or more a month, you get ' + room + '.'
+          : 'As our thanks, a gift of $' + cut + ' or more gives you a month of ' + room + '.';
+        $('sp-room').innerHTML = text + (token ? '' : ' <a href="/" style="color:var(--gold)">Sign in first</a> so it lands on your account.');
       }
       roomNote();
       if (!token || !/[?&]room=1/.test(location.search)) $('sp-thanks-room').style.display = 'none';
@@ -197,7 +199,7 @@ export function renderSupportPage({ supabaseUrl, anonKey }) {
         $('sp-go').textContent = a >= 2 ? ('Give $' + a + (st.when === 'month' ? ' a month' : '') + ' →') : 'Give →';
       }
       $('sp-who').onclick = function(e){ var w = e.target.getAttribute('data-who'); if (!w) return; st.who = w; pick('sp-who','data-who',w); $('sp-church').style.display = w === 'church' ? 'block' : 'none'; roomNote(); drawAmounts(); };
-      $('sp-when').onclick = function(e){ var w = e.target.getAttribute('data-when'); if (!w) return; st.when = w; pick('sp-when','data-when',w); draw(); };
+      $('sp-when').onclick = function(e){ var w = e.target.getAttribute('data-when'); if (!w) return; st.when = w; pick('sp-when','data-when',w); roomNote(); draw(); };
       $('sp-amt').onclick = function(e){ var a = e.target.getAttribute('data-amt'); if (!a) return; st.amt = a === 'other' ? 'other' : Number(a); pick('sp-amt','data-amt',a); draw(); if (a === 'other') $('sp-other-in').focus(); };
       $('sp-other-in').oninput = draw;
 
