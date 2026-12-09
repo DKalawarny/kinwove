@@ -102,7 +102,7 @@ import { getDailyVerse } from './dailyVerse.js';
 import { SHOW_WALKS, SHOW_CONNECT, SHOW_MILESTONES_TAB, SHOW_FOLLOWS } from './flags.js';
 import {
   UserPlus, Inbox, Building2, KeyRound,
-  Star, ShieldCheck, Flag, Megaphone, UserCog, LogOut, Trash2, Settings as SettingsIcon, HelpCircle, BookOpen,
+  Star, ShieldCheck, Flag, Megaphone, UserCog, LogOut, Trash2, Settings as SettingsIcon, HelpCircle, BookOpen, Heart,
 } from 'lucide-react';
 import SwipeableSheet from './SwipeableSheet.jsx';
 import Auth from './Auth.jsx';
@@ -1606,6 +1606,7 @@ function SidebarNav({ stage, session, profile, chatOpen,
     onEditProfile  && { Icon: UserCog,    label: str.nEditProfile,    onClick: onEditProfile },
     onOpenAccount  && { Icon: KeyRound,   label: str.nEmailPw, onClick: onOpenAccount },
     onOpenHelp     && { Icon: HelpCircle, label: str.nHelp,             onClick: onOpenHelp },
+    !isNativeApp   && { Icon: Heart,      label: str.nSupport,          onClick: () => { window.location.href = '/support'; } },
     onOpenReport   && { Icon: Flag,       label: str.nReport, onClick: onOpenReport },
     onSignOut      && { Icon: LogOut,  label: str.nSignOut,        onClick: onSignOut,      danger: true },
     onDeleteAccount && { Icon: Trash2, label: str.nDeleteAcct,  onClick: onDeleteAccount, danger: true },
@@ -1683,8 +1684,14 @@ function SidebarNav({ stage, session, profile, chatOpen,
         </button>
       </nav>
 
-      {/* ── Bottom strip: Settings ───────────────────────────── */}
+      {/* ── Bottom strip: Support (web only, Apple 3.1.1) + Settings ── */}
       <div style={{ borderTop: `1px solid ${T.line}`, padding: '6px 0', marginBottom: 'env(safe-area-inset-bottom, 8px)' }}>
+        {!isNativeApp && (
+          <a href="/support" style={{ ...mutedItemSt, color: T.goldDark, textDecoration: 'none', boxSizing: 'border-box', width: 'auto' }}>
+            <span style={{ flexShrink: 0, width: 20, display: 'flex', justifyContent: 'center' }}><Heart size={15} strokeWidth={2} /></span>
+            <span style={{ fontSize: 13.5, fontWeight: 600, letterSpacing: 0.05 }}>{str.nSupport}</span>
+          </a>
+        )}
         <button
           onClick={() => setSettingsOpen((v) => !v)}
           style={{

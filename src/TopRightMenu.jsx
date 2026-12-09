@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import {
   MoreVertical, Clock, UserPlus, Phone, Inbox,
   Building2, Star, ShieldCheck, Flag, UserCog,
-  LogOut, Trash2, Megaphone, KeyRound, HelpCircle, Users, Search, AlertTriangle, NotebookPen,
+  LogOut, Trash2, Megaphone, KeyRound, HelpCircle, Users, Search, AlertTriangle, NotebookPen, Heart,
 } from 'lucide-react';
+import { isNativeApp } from './native.js';
 import { T } from './theme.js';
 import { KinwoveStar } from './components/brand/KinwoveStar.jsx';
 
@@ -71,6 +72,8 @@ export default function TopRightMenu({
         onEditProfile   && { icon: UserCog,       label: 'Edit profile',    onClick: onEditProfile },
         onOpenAccount   && { icon: KeyRound,      label: 'Email & password', onClick: onOpenAccount },
         onOpenHelp      && { icon: HelpCircle,    label: 'Help',            onClick: onOpenHelp },
+        // Website only: the iPhone app never points to paying outside Apple (3.1.1).
+        !isNativeApp    && { icon: Heart,         label: 'Support kinwove', onClick: () => { window.location.href = '/support'; } },
         onOpenReport    && { icon: AlertTriangle,  label: 'Report an issue', onClick: onOpenReport },
         onSignOut       && { icon: LogOut,         label: 'Sign out',        onClick: onSignOut,       danger: true },
         onDeleteAccount && { icon: Trash2,         label: 'Delete account',  onClick: onDeleteAccount, danger: true },

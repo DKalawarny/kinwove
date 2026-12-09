@@ -10,6 +10,7 @@ import { LANDING_SYSTEM, SYSTEMS, SUGGEST_SYSTEM } from './guestPrompts.js';
 import { useStrings } from './i18n/viewLanguage.js';
 import { rich } from './i18n/rich.jsx';
 import { enterSends } from './lib/enterSends.js';
+import { TENDER_RE, THANKS_RE, takeSupportLine } from './supportLine.js';
 
 // Keep in sync with server.js anon /api/chat limit (3/day) and Chat.jsx
 // GuestWall — the audit found three different numbers promised (5/2/2).
@@ -294,6 +295,7 @@ export default function GuestQuestion({ onSignUp, initialQuestion, landingMode =
   const [messages, setMessages] = useState([]); // { role: 'user'|'assistant', content: string, streaming?: bool }
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
+  const [showSupportLine, setShowSupportLine] = useState(false);
   const [level, setLevel] = useState('curious');
   const [denom, setDenom] = useState(null);
   const [showShare, setShowShare] = useState(false);
@@ -515,6 +517,13 @@ export default function GuestQuestion({ onSignUp, initialQuestion, landingMode =
         // cap the signup gate takes over and a chip would be a dead end.
         if (asked < limit) fetchGuestSuggestions(q, accumulated);
         else if (!grace.tried) checkGrace(nextMessages, q, accumulated);
+        // A guest's next step is signing up, so the support line only answers a
+        // thank-you, never at the wall, never after a grace answer or anything heavy.
+        const userTexts = nextMessages.filter((m) => m.role === 'user').map((m) => String(m.content ?? ''));
+        if (!isNativeApp && asked < limit && !grace.extra && takeSupportLine({
+          helped: THANKS_RE.test(q),
+          tender: userTexts.some((t) => TENDER_RE.test(t)),
+        })) setShowSupportLine(true);
       }
     } catch {
       setMessages((prev) => prev.map((m, i) =>
@@ -732,6 +741,12 @@ export default function GuestQuestion({ onSignUp, initialQuestion, landingMode =
                 )}
               </div>
             ))}
+            {showSupportLine && !busy && (
+              <div style={{ margin: '2px 0 14px', fontSize: 13, color: T.inkMuted, lineHeight: 1.5, textAlign: 'center' }}>
+                Glad this helped. kinwove stays free because people chip in.{' '}
+                <a href="/support" style={{ color: T.goldDark, fontWeight: 600, textDecoration: 'none' }}>Help keep it free →</a>
+              </div>
+            )}
             <div ref={bottomRef} />
           </div>
 

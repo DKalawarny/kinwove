@@ -3711,6 +3711,8 @@ const SITE = 'https://www.kinwove.com';
 const HEAD_FONT = "Georgia,'Times New Roman',serif";
 
 export function shell({ title, description, canonical, jsonLd, bodyHtml, lang = 'en', dir = 'ltr', alternates = [] }) {
+  // Every public page carries a way to support kinwove, except /support itself.
+  const onSupport = /\/support$/.test(canonical || '');
   // hreflang pairs must be RECIPROCAL — each page has to point at the other and
   // at itself — or Google treats them as unrelated duplicates rather than
   // translations of one another. Callers pass the full set, their own URL
@@ -3778,9 +3780,16 @@ ${jsonLd.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
     padding:13px 16px;background:#fff;border:1px solid var(--line);border-radius:12px}
   .next a:hover{border-color:var(--gold)}
   .next a span{color:var(--gold);font-weight:600}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .bar a.sup{font-family:inherit;font-size:13.5px;font-weight:600;color:#D4A24A;border:1px solid rgba(212,162,74,0.5);border-radius:999px;padding:7px 14px;white-space:nowrap}
+  .bar a.sup:hover{border-color:#D4A24A}
+  .sitefoot{text-align:center;font-size:13px;color:var(--muted);padding:28px 20px 40px}
+  .sitefoot a{color:var(--gold);font-weight:600;text-decoration:none}
 </style></head><body>
-<div class="bar"><a class="wm" href="${SITE}" aria-label="kinwove">k<span class="wm-i">ı<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 L13.4 9.6 L22 11 L13.4 12.4 L12 23 L10.6 12.4 L2 11 L10.6 9.6 Z" fill="#D4A24A"/></svg></span>nwove</a></div>
+<div class="bar"><a class="wm" href="${SITE}" aria-label="kinwove">k<span class="wm-i">ı<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 L13.4 9.6 L22 11 L13.4 12.4 L12 23 L10.6 12.4 L2 11 L10.6 9.6 Z" fill="#D4A24A"/></svg></span>nwove</a>${onSupport ? '' : `<a class="sup" href="${SITE}/support">♡ Support kinwove</a>`}</div>
 <main>${bodyHtml}</main>
+${onSupport ? '' : `<div class="sitefoot">kinwove is free for everyone. <a href="${SITE}/support">Help keep it that way →</a></div>`}
+<script>if(window.Capacitor){document.querySelectorAll('.bar a.sup,.sitefoot').forEach(function(e){e.remove()})}</script>
 </body></html>`;
 }
 

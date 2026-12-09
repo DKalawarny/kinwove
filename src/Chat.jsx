@@ -16,6 +16,8 @@ import { useSpeechRecognition } from './useSpeechRecognition.js';
 import { useTextToSpeech } from './useTextToSpeech.js';
 import { supabase, authedFetch } from './supabase.js';
 import { PAYMENTS_LIVE } from './usePlan.js';
+import { effectivePersonalPlan } from './planConfig.js';
+import { TENDER_RE, THANKS_RE, takeSupportLine } from './supportLine.js';
 import MsgText from './MsgText.jsx';
 import { useImageDrafts, ImageDraftGrid, ImageAttachButton } from './imageAttach.jsx';
 import { getDailyVerse } from './dailyVerse.js';
@@ -1034,9 +1036,17 @@ export default function Chat({
   // are the veto now. eb870f8 settled that nobody in crisis meets a billing
   // wall; this is the same rule one step earlier, where it still only costs us
   // a sale instead of the person.
-  const TENDER_RE = /\b(suffering|suffer|grief|grieving|mourn|died|dying|death|funeral|cancer|terminal|divorce|abuse|abused|addict|addiction|relapse|depress|anxious|anxiety|panic|suicid|kill myself|hopeless|worthless|alone|lonely|afraid|scared|terrified|ashamed|shame|guilt|doubt|deconstruct|faith crisis|lost my|walked out|why would god|how can god|is god (even )?(there|real|listening))\b/i;
   const tenderRef = useRef(false);
   const [showNudge, setShowNudge] = useState(false);
+
+  // The quiet support line (src/supportLine.js): free plan only, website only.
+  const [showSupportLine, setShowSupportLine] = useState(false);
+  function maybeShowSupportLine(userMsg, userCount) {
+    if (isNativeApp) return;
+    if (session && effectivePersonalPlan(profile) !== 'free') return;
+    if (TENDER_RE.test(userMsg ?? '')) tenderRef.current = true;
+    if (takeSupportLine({ helped: THANKS_RE.test(userMsg ?? '') || userCount >= 3, tender: tenderRef.current })) setShowSupportLine(true);
+  }
 
   function maybeShowNudge(userMsg) {
     // Once someone brings something heavy into a conversation, that conversation
@@ -1461,6 +1471,7 @@ export default function Chat({
         fetchSuggestions(finalMsgs);
         const lastUser = next.filter((m) => m.role === 'user').at(-1)?.content ?? '';
         maybeShowNudge(typeof lastUser === 'string' ? lastUser : prompt);
+        maybeShowSupportLine(typeof lastUser === 'string' ? lastUser : prompt, next.filter((m) => m.role === 'user').length);
       }
     }
   }
@@ -2057,6 +2068,13 @@ export default function Chat({
           })}
 
           {/* AdStrip hidden until real sponsors are onboarded */}
+
+          {showSupportLine && !busy && (
+            <div style={{ margin: '2px 0 14px', fontSize: 13, color: T.inkMuted, lineHeight: 1.5 }}>
+              Glad this helped. kinwove stays free because people chip in.{' '}
+              <a href="/support" onClick={() => track('support_line_tap')} style={{ color: T.goldDark, fontWeight: 600, textDecoration: 'none' }}>Help keep it free →</a>
+            </div>
+          )}
 
           {showNudge && (
             <div style={{

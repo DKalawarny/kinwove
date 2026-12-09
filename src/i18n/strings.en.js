@@ -343,6 +343,7 @@ export const STRINGS_EN = {
   nEditProfile: "Edit profile",
   nEmailPw: "Email & password",
   nHelp: "Help",
+  nSupport: "Support kinwove",
   nReport: "Report an issue",
   nSignOut: "Sign out",
   nDeleteAcct: "Delete account",

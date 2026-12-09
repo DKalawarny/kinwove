@@ -40,6 +40,11 @@ export function renderSupportPage({ supabaseUrl, anonKey }) {
       <h1>Thank you. Truly.</h1>
       <div class="answer">Your support keeps kinwove free for the next person who shows up at midnight with a question they have never asked out loud. A receipt is on its way to your email.</div>
       <p id="sp-thanks-room">Your extra room is on your account now.</p>
+      <div id="sp-thanks-monthly" style="display:none;margin:22px 0;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:#fff">
+        <div style="font-weight:600;margin-bottom:6px">Want to keep it going?</div>
+        <div style="color:var(--soft);font-size:15px;margin-bottom:12px">A small monthly gift keeps kinwove free for the next person, every month, without you having to remember.</div>
+        <button type="button" class="cta" id="sp-make-monthly" style="border:none;cursor:pointer;font-family:inherit">Make it monthly →</button>
+      </div>
       <p><a class="cta" href="${SITE}/">Back to kinwove →</a></p>
     </div>
 
@@ -92,7 +97,12 @@ export function renderSupportPage({ supabaseUrl, anonKey }) {
 
       if (/[?&]thanks=1/.test(location.search)) {
         $('sp-form').style.display = 'none'; $('sp-thanks').style.display = 'block';
+        if (/[?&]once=1/.test(location.search)) $('sp-thanks-monthly').style.display = 'block';
       }
+      $('sp-make-monthly').onclick = function(){
+        $('sp-thanks').style.display = 'none'; $('sp-form').style.display = 'block';
+        st.when = 'month'; pick('sp-when', 'data-when', 'month'); draw(); window.scrollTo(0, 0);
+      };
 
       // The signed-in kinwove session, if any (supabase-js keeps it here).
       var sess = null, token = null;

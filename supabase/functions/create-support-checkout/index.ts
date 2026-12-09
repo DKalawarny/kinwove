@@ -95,7 +95,7 @@ Deno.serve(async (req) => {
       ...(monthly
         ? { subscription_data: { metadata } }
         : { payment_intent_data: { metadata, description: name } }),
-      success_url: `${SITE}/support?thanks=1${userId && dollars >= PERK_MIN_DOLLARS ? '&room=1' : ''}`,
+      success_url: `${SITE}/support?thanks=1${userId && dollars >= PERK_MIN_DOLLARS ? '&room=1' : ''}${monthly ? '' : '&once=1'}`,
       cancel_url:  `${SITE}/support`,
     });
 
