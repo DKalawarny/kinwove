@@ -3739,6 +3739,7 @@ export function esc(s) {
 }
 
 const SITE = 'https://www.kinwove.com';
+const SITE_VIDEO = 'https://sgeziqwlhhzivnxqzbhh.supabase.co/storage/v1/object/public/site-video';
 const HEAD_FONT = "Georgia,'Times New Roman',serif";
 
 export function shell({ title, description, canonical, jsonLd, bodyHtml, lang = 'en', dir = 'ltr', alternates = [] }) {
@@ -3851,7 +3852,7 @@ export function renderForChurchesPage() {
         { q: 'What does kinwove actually do for a church?',
           a: 'It gives your congregation somewhere to take the questions they are not raising on a Sunday: answered honestly, grounded in scripture, without pressure. Alongside that: a prayer wall, a feed for your church, and sermon discussion.' },
         { q: 'Is this a sermon writing tool?',
-          a: 'No. There are good tools for that and kinwove is not trying to be one. This is about the six days after the sermon rather than the writing of it.' },
+          a: 'Not in the sense of writing it for you. The study desk helps you research the passage, with commentaries and the original Greek and Hebrew, and keeps your notes in one place. The sermon is yours. Then kinwove turns Sunday\'s message into a week of daily questions for your people.' },
         { q: 'What does it cost?',
           a: 'Nothing at the moment. kinwove is in free beta and is not taking payment from churches while that lasts.' },
         { q: 'What happens to what people type into it?',
@@ -3865,13 +3866,30 @@ export function renderForChurchesPage() {
   const bodyHtml = `
     <div class="cat">kinwove for churches</div>
     <h1>The questions your people are not asking you</h1>
+    <style>
+      .fc-video{margin:22px 0 14px;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9}
+      .fc-video video{width:100%;height:100%;display:block}
+      .fc-video-cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0 0 30px}
+      .fc-video-cta span{font-size:14px;color:var(--muted)}
+    </style>
+    <div class="fc-video">
+      <video controls playsinline preload="metadata" crossorigin="anonymous" poster="${SITE}/video/church-poster.jpg">
+        <source src="${SITE_VIDEO}/church-1080.mp4" type="video/mp4">
+        <track kind="captions" srclang="en" label="English" src="${SITE_VIDEO}/church.vtt" default>
+      </video>
+    </div>
+    <div class="fc-video-cta">
+      <a class="cta" href="${SITE}/?pastor=1">Set up your church page →</a>
+      <span>Free for churches while we're in beta. Takes a few minutes.</span>
+    </div>
     <div class="answer">Most of what someone is wrestling with never reaches the foyer. Not because they distrust you, because asking the pastor makes a doubt official. kinwove gives them somewhere to ask it at eleven at night, honestly, and usually that is what leads to a conversation with you rather than replacing one.</div>
 
     <h2>What it is</h2>
     <p>A place your congregation can take a hard question and get a straight answer: grounded in scripture, willing to say "I don't know", and built for people who are doubting or new rather than people who already speak the language. Around that sits a prayer wall, a feed for your church, and somewhere the week between Sundays can go.</p>
+    <p>For you, there is a study desk for sermon prep: research any passage with commentaries from across church history and the original Greek and Hebrew, and keep your notes on one page. When you publish the sermon, it becomes a week of daily questions your people can answer and talk through together.</p>
 
     <h2>What it is not</h2>
-    <p>It is not a sermon writer. There are several good ones and kinwove is not trying to be another. It is not church management, giving, or a website builder. It does not hand you a dashboard of what your congregation has been confessing at midnight. Those conversations belong to the people who had them.</p>
+    <p>It does not write your sermon for you. The study desk helps you prepare, but the sermon is yours. It is not church management, giving, or a website builder. It does not hand you a dashboard of what your congregation has been confessing at midnight. Those conversations belong to the people who had them.</p>
 
     <h2>Why a pastor might want it</h2>
     <p>Because the discipleship problem is Tuesday, not Sunday. People leave with something real and by midweek it has been crowded out, and nothing in a normal church app is built for the moment they wanted to keep pulling the thread. A question asked honestly midweek does more than a devotional nobody opens.</p>
@@ -3886,7 +3904,7 @@ export function renderForChurchesPage() {
     <h2>Questions</h2>
     <div class="faq">
       <h3>Is this a sermon writing tool?</h3>
-      <p>No. This is about the six days after the sermon rather than the writing of it.</p>
+      <p>Not in the sense of writing it for you. The study desk helps you research and keep your notes together, the sermon is yours, and then Sunday's message becomes a week of daily questions for your people.</p>
       <h3>What does it cost?</h3>
       <p>Nothing while kinwove is in beta. No card, no trial clock.</p>
       <h3>Do I see what my congregation asks?</h3>
