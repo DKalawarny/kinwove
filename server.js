@@ -33,6 +33,7 @@ import { plainDashes } from './src/lib/plainDashes.js';
 import { RESEARCH_SYSTEM, researchVersionNote } from './src/researchPrompt.js';
 import { isCrisisMessage } from './src/safetyPatterns.js';
 import { renderLegalPage } from './content/legal.js';
+import { isPageRequest, pageViewRow } from './src/pageViews.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -124,6 +125,22 @@ const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 // Same flag the client reads (VITE_ vars are ordinary env vars to this process).
 // Until it's true nothing can be bought, so nothing should expire into a wall.
 const PAYMENTS_LIVE = process.env.VITE_PAYMENTS_LIVE === 'true';
+
+// Count every page a person loads (src/pageViews.js). Logged after the response
+// so it never slows a page; only 200s, so redirects and 404s are left out.
+app.use((req, res, next) => {
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY || !isPageRequest(req.method, req.path, req.headers.accept)) return next();
+  res.on('finish', () => {
+    if (res.statusCode !== 200) return;
+    fetch(`${SUPABASE_URL}/rest/v1/page_views`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_SERVICE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify(pageViewRow(req)),
+    }).then((r) => { if (!r.ok) console.error('[kinwove] page_views insert failed:', r.status); },
+            (e) => console.error('[kinwove] page_views insert failed:', e?.message));
+  });
+  next();
+});
 
 // ── Auth: verify Supabase JWT via /auth/v1/user, cache 5 min in memory ──────
 const tokenCache = new Map(); // token -> { userId, expires }
