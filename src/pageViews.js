@@ -17,6 +17,11 @@ export function isPageRequest(method, path, accept) {
   return String(accept ?? '').includes('text/html');
 }
 
+// A question sent to Ask (guest or signed in). Counted as path '/_ask'.
+export function isAskRequest(method, path) {
+  return method === 'POST' && path === '/api/chat';
+}
+
 let salt = { day: '', key: '' };
 function dailySalt(now = new Date()) {
   const day = now.toISOString().slice(0, 10);

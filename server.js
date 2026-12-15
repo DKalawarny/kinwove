@@ -33,7 +33,7 @@ import { plainDashes } from './src/lib/plainDashes.js';
 import { RESEARCH_SYSTEM, researchVersionNote } from './src/researchPrompt.js';
 import { isCrisisMessage } from './src/safetyPatterns.js';
 import { renderLegalPage } from './content/legal.js';
-import { isPageRequest, pageViewRow } from './src/pageViews.js';
+import { isPageRequest, isAskRequest, pageViewRow } from './src/pageViews.js';
 import { isNoiseError } from './src/errorNoise.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -129,14 +129,18 @@ const PAYMENTS_LIVE = process.env.VITE_PAYMENTS_LIVE === 'true';
 
 // Count every page a person loads (src/pageViews.js). Logged after the response
 // so it never slows a page; only 200s, so redirects and 404s are left out.
+// A question sent to Ask is logged the same way as path '/_ask' (no text, no
+// account): its visitor tag matches that person's page views the same day, so
+// "of the people an ad brought, how many asked?" can be counted.
 app.use((req, res, next) => {
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY || !isPageRequest(req.method, req.path, req.headers.accept)) return next();
+  const ask = isAskRequest(req.method, req.path);
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY || !(ask || isPageRequest(req.method, req.path, req.headers.accept))) return next();
   res.on('finish', () => {
     if (res.statusCode !== 200) return;
     fetch(`${SUPABASE_URL}/rest/v1/page_views`, {
       method: 'POST',
       headers: { apikey: SUPABASE_SERVICE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      body: JSON.stringify(pageViewRow(req)),
+      body: JSON.stringify(ask ? { ...pageViewRow(req), path: '/_ask', referer: null, utm_source: null, utm_campaign: null } : pageViewRow(req)),
     }).then((r) => { if (!r.ok) console.error('[kinwove] page_views insert failed:', r.status); },
             (e) => console.error('[kinwove] page_views insert failed:', e?.message));
   });

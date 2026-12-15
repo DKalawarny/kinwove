@@ -29,3 +29,11 @@ test('row keeps only host, utm, country; visitor tag stable in a day, changes ne
   assert.equal(a, visitorTag('1.2.3.4', 'x', new Date('2026-12-13T20:00:00Z')));
   assert.notEqual(a, visitorTag('1.2.3.4', 'x', new Date('2026-12-14T01:00:00Z')));
 });
+
+test('isAskRequest: only a POST to /api/chat counts as a question', async () => {
+  const { isAskRequest } = await import('../src/pageViews.js');
+  assert.equal(isAskRequest('POST', '/api/chat'), true);
+  assert.equal(isAskRequest('GET', '/api/chat'), false);
+  assert.equal(isAskRequest('POST', '/api/guest-grace'), false);
+  assert.equal(isAskRequest('POST', '/api/client-error'), false);
+});
