@@ -34,6 +34,7 @@ import { RESEARCH_SYSTEM, researchVersionNote } from './src/researchPrompt.js';
 import { isCrisisMessage } from './src/safetyPatterns.js';
 import { renderLegalPage } from './content/legal.js';
 import { isPageRequest, pageViewRow } from './src/pageViews.js';
+import { isNoiseError } from './src/errorNoise.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -465,7 +466,8 @@ app.post('/api/client-error', async (req, res) => {
     // push-stage is the iOS push breadcrumb trail: a diagnostic, not an error.
     // Push was closed as-is (1 Sep), so every trail says the same thing; it stays
     // in the logs and on the profile but no longer emails (Daniel, 20 Oct).
-    const alertTo = kind === 'push-stage' ? null : process.env.ERROR_ALERT_EMAIL;
+    // Noise (opaque cross-origin errors, Facebook/Instagram in-app browser scripts) stays in the logs only.
+    const alertTo = kind === 'push-stage' || isNoiseError({ message: msg, stack, userAgent }) ? null : process.env.ERROR_ALERT_EMAIL;
     if (alertTo && process.env.RESEND_API_KEY) {
       const key = msg.slice(0, 200);
       const now = Date.now();
