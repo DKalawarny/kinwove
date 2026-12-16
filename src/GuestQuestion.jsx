@@ -211,6 +211,34 @@ function WallSignup({ onSignUp, firstQuestion }) {
   );
 }
 
+// After the first answer, a quiet offer to keep the conversation. The wall only
+// appears after three questions, and most visitors leave after one (Dec 2026:
+// ~300 Facebook visitors a day, almost none reached a second question), so
+// without this most people were never told an account exists at all.
+function KeepConversation({ onSignUp, firstQuestion }) {
+  const { s: str } = useStrings();
+  const [open, setOpen] = useState(false);
+  if (!open) {
+    return (
+      <div style={{ textAlign: 'center', margin: '4px 0 12px' }}>
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          style={{ background: 'none', border: 'none', padding: '6px 4px', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13.5, color: T.goldLight, textDecoration: 'underline', textUnderlineOffset: 3 }}
+        >
+          {str.gKeepLink}
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div className="fade-up" style={{ background: 'rgba(184,115,58,0.08)', border: '1px solid rgba(184,115,58,0.3)', borderRadius: 20, padding: '22px 22px 20px', textAlign: 'center', marginBottom: 12 }}>
+      <div style={{ fontSize: 13.5, color: 'rgba(253,248,240,0.7)', lineHeight: 1.6, marginBottom: 16 }}>{str.gKeepBody}</div>
+      <WallSignup onSignUp={onSignUp} firstQuestion={firstQuestion} />
+    </div>
+  );
+}
+
 function LeadCapture({ firstQuestion }) {
   const { s: str } = useStrings();
   const [email, setEmail]   = useState('');
@@ -797,6 +825,10 @@ export default function GuestQuestion({ onSignUp, initialQuestion, landingMode =
                 autoFocus
               />
             </div>
+          )}
+
+          {showInput && !busy && shareContent.a && exchangeCount >= 1 && exchangeCount < MAX_EXCHANGES && (
+            <KeepConversation onSignUp={onSignUp} firstQuestion={firstQuestion} />
           )}
 
           {/* ── At the wall: one more question, held for after they join ── */}

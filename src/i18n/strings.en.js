@@ -103,6 +103,8 @@ export const STRINGS_EN = {
   gWallGraceBody: 'Create a free account to keep going.<br>Your whole conversation comes with you.',
   gWallBody: 'Join free to keep this conversation going, go deeper in scripture,<br>and connect with people on the same road.',
   gNoCard: 'No credit card. Takes 30 seconds.',
+  gKeepLink: 'Keep this conversation: sign in free',
+  gKeepBody: 'Signing in saves this conversation so you can come back to it, and you can keep asking. Free, no credit card.',
   gCrisis: 'If you ever feel unsafe, call or text 988 (US and Canada), or find a line near you at findahelpline.com.',
   gSavedTitle: 'Your conversation is saved.',
   gSavedBody: 'Create a free account to pick it back up<br>whenever the question comes back.',
