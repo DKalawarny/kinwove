@@ -17,12 +17,14 @@ const JURISDICTION = 'the Province of British Columbia, Canada';
 
 const PRIVACY = {
   title: 'Privacy Policy',
+  updated: 'December 15, 2026',
   intro: `kinwove is a place to explore faith honestly: with an AI companion, a community, and Bible tools. This policy explains, in plain language, what we collect, why, and the control you have. We are a Canadian service and follow Canadian privacy law (PIPEDA); where other laws apply to you (such as the GDPR), we honor the equivalent rights.`,
   sections: [
     { h: 'What we collect', p: `<strong>Account &amp; profile:</strong> your email, the name you choose, and optional details you provide (such as where you are in your faith journey). <strong>What you create:</strong> your questions to the AI, posts, prayers, comments, notes, and messages. <strong>Payments:</strong> if you subscribe, our payment processor (Stripe) handles your card. We never see or store card numbers, only a customer reference. <strong>Basic usage:</strong> privacy-friendly, aggregate analytics with no cross-site tracking and no advertising cookies. Our own page counter records the page you open, the site that sent you, and your country. It stores no IP address and sets no cookie, and the tag it uses to count visitors changes every day so visits cannot be linked over time. We may also use Plausible for the same kind of counts.` },
     { h: 'How we use it', p: `To provide the service: answer your questions, show your community, deliver the Bible tools, and send the emails you've asked for (daily verse, welcome notes). Each with a one-tap unsubscribe. We use your intake details to make the AI's answers more relevant to you. We do <strong>not</strong> sell your personal information, and we do not use your private conversations for advertising.` },
     { h: 'Your AI conversations', p: `Your chats with the AI are private to your account. They are processed by our AI provider (Anthropic) solely to generate your answer, and are not sold or made public. We may review anonymized, aggregated patterns to improve quality and safety, and, as noted below, content that indicates someone may be in danger may trigger a safety response.` },
     { h: 'Who we share it with (service providers)', p: `We use trusted providers strictly to run kinwove: <strong>Supabase</strong> (secure database &amp; sign-in), <strong>Anthropic</strong> (AI), <strong>Stripe</strong> (payments), <strong>Resend</strong> (email delivery), <strong>American Bible Society / api.bible</strong> (scripture text &amp; audio), and <strong>Plausible</strong> (privacy-first analytics). Each receives only what it needs to do its job. We may also disclose information if required by law or to protect someone's safety.` },
+    { h: 'If kinwove changes hands', p: `If ${ENTITY} or kinwove is ever sold, merged or reorganized, your information may move to the new owner so the service can keep running for you. They would have to protect it the same way this policy does, and we would tell you by email first, so you can delete your account if you would rather not continue.` },
     { h: 'Safety', p: `kinwove is not a crisis service. If our systems detect that you may be at risk of harm, we may surface crisis resources and, within a church's care feature, alert that church's care team so a real person can reach out. If you are in immediate danger, please contact your local emergency number or a crisis line such as 988 (US &amp; Canada).` },
     { h: 'Your rights &amp; choices', p: `You can edit your profile, unsubscribe from any email, block other members, and <strong>delete your account</strong> at any time from Settings, which removes your personal data. You may also request a copy of your data. To exercise any right, use the in-app controls or email us at <a href="mailto:${CONTACT}">${CONTACT}</a>.` },
     { h: 'Children', p: `kinwove is intended for people aged 13 and older. Younger members may only be added by their church through its youth program, with the involvement of a parent or guardian and the church. We do not knowingly collect data from children under 13 outside that supervised path; if you believe we have, contact us and we will remove it.` },
@@ -83,7 +85,7 @@ export function renderLegalPage(which) {
   <div class="wrap">
     <div class="eyebrow">✦ kinwove</div>
     <h1>${doc.title}</h1>
-    <div class="date">Effective ${EFFECTIVE} &middot; version ${TERMS_VERSION}</div>
+    <div class="date">Effective ${EFFECTIVE}${doc.updated ? ` &middot; last updated ${doc.updated}` : ''} &middot; version ${TERMS_VERSION}</div>
     <p class="intro">${doc.intro}</p>
     ${body}
     <div class="foot">
