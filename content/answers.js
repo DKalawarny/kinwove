@@ -3839,7 +3839,7 @@ export function renderForChurchesPage() {
   const canonical = `${SITE}/for-churches`;
   const title = 'kinwove for churches, where your congregation takes the questions they do not ask out loud';
   const description =
-    'A place your people can take the questions they would not raise in a foyer: honest answers grounded in scripture, a prayer wall, and somewhere the week between Sundays actually goes. Free while in beta.';
+    'A place your people can take the questions they would not raise in a foyer: honest answers grounded in scripture, a prayer wall, and somewhere the week between Sundays actually goes. Founding churches: free for 3 months.';
   const jsonLd = [
     {
       '@context': 'https://schema.org', '@type': 'WebPage',
@@ -3854,7 +3854,7 @@ export function renderForChurchesPage() {
         { q: 'Is this a sermon writing tool?',
           a: 'Not in the sense of writing it for you. The study desk helps you research the passage, with commentaries and the original Greek and Hebrew, and keeps your notes in one place. The sermon is yours. Then kinwove turns Sunday\'s message into a week of daily questions for your people.' },
         { q: 'What does it cost?',
-          a: 'Nothing at the moment. kinwove is in free beta and is not taking payment from churches while that lasts.' },
+          a: 'Nothing for your first 3 months. The first 20 churches to join are founding churches: free for 3 months, no card needed. Before that ends we will tell you plainly what it costs, and you decide whether to stay.' },
         { q: 'What happens to what people type into it?',
           a: 'Conversations belong to the person who had them. A pastor does not get a feed of what their congregation has been asking, and kinwove stores no IP address and does no location tracking.' },
         { q: 'How much work is this for me?',
@@ -3880,7 +3880,7 @@ export function renderForChurchesPage() {
     </div>
     <div class="fc-video-cta">
       <a class="cta" href="${SITE}/?pastor=1">Set up your church page →</a>
-      <span>Free for churches while we're in beta. Takes a few minutes.</span>
+      <span>Founding churches: free for 3 months. Takes a few minutes.</span>
     </div>
     <div class="answer">Most of what someone is wrestling with never reaches the foyer. Not because they distrust you, because asking the pastor makes a doubt official. kinwove gives them somewhere to ask it at eleven at night, honestly, and usually that is what leads to a conversation with you rather than replacing one.</div>
 
@@ -3898,7 +3898,7 @@ export function renderForChurchesPage() {
     <blockquote>Now the Berean Jews were of more noble character than those in Thessalonica, for they received the message with great eagerness and examined the Scriptures every day to see if what Paul said was true.<span class="ref">Acts 17:11</span></blockquote>
 
     <h2>Honest about where this is</h2>
-    <p>kinwove is young. It is in free beta, it is not taking money from churches, and it does not yet have a congregation using it at scale. You would be early, with everything that means both ways. If that is the wrong stage for your church, that is a completely reasonable read.</p>
+    <p>kinwove is young. Founding churches use it free for 3 months, with no card, and it does not yet have a congregation using it at scale. You would be early, with everything that means both ways. If that is the wrong stage for your church, that is a completely reasonable read.</p>
     <p>What that also means: if you tell us what your people actually need, it can still be built around that.</p>
 
     <h2>Questions</h2>
@@ -3906,7 +3906,7 @@ export function renderForChurchesPage() {
       <h3>Is this a sermon writing tool?</h3>
       <p>Not in the sense of writing it for you. The study desk helps you research and keep your notes together, the sermon is yours, and then Sunday's message becomes a week of daily questions for your people.</p>
       <h3>What does it cost?</h3>
-      <p>Nothing while kinwove is in beta. No card, no trial clock.</p>
+      <p>Founding churches: free for your first 3 months. No card, no automatic charge. Before the 3 months end we will tell you plainly what it costs, and you decide whether to stay.</p>
       <h3>Do I see what my congregation asks?</h3>
       <p>No. Their conversations are theirs. You see the prayer wall, and what people choose to post.</p>
       <h3>How much setup is it?</h3>
