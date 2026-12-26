@@ -43,7 +43,7 @@ export const STRINGS_EN = {
   forChurch2: "Sunday's outline becomes a week of daily questions",
   forChurch3: 'A soft front door. New people can meet your church before they ever walk in',
   forChurch4: 'Care tools, so you know how your people are really doing',
-  freeForChurches: "Free for churches while we're in beta · no card",
+  freeForChurches: "Founding churches: free for 3 months · no card",
   setUpChurch: 'Set up your church →',
   videoEndYou: 'Bring your questions.',
   videoEndChurch: 'From your study to their whole week.',

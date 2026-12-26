@@ -136,7 +136,7 @@ export function TrialBanner({ daysLeft, session }) {
   // (this church's 35 days actually ran out on Aug 16). Say the true thing
   // instead; the honest version is also the better beta message.
   const dayLabel = !PAYMENTS_LIVE
-    ? 'Free while we’re in beta'
+    ? 'Founding church: free for 3 months'
     : daysLeft === 0
       ? 'Trial ends today'
       : daysLeft === 1
