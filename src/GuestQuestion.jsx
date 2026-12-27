@@ -318,6 +318,20 @@ function LeadCapture({ firstQuestion }) {
   );
 }
 
+// A ?q= link from our own Meta ad or post: utm_source fb/ig plus a campaign,
+// a short question, and a real browser (not an automation tool).
+function isAdLanding(q) {
+  try {
+    const p = new URLSearchParams(window.location.search);
+    const src = (p.get('utm_source') || '').toLowerCase();
+    if (src !== 'fb' && src !== 'ig') return false;
+    if (!p.get('utm_campaign')) return false;
+    if (!q || q.trim().length > 160) return false;
+    if (navigator.webdriver) return false;
+    return true;
+  } catch { return false; }
+}
+
 export default function GuestQuestion({ onSignUp, initialQuestion, landingMode = false }) {
   const { s: str, lang: viewLang } = useStrings();
   const [messages, setMessages] = useState([]); // { role: 'user'|'assistant', content: string, streaming?: bool }
@@ -342,6 +356,7 @@ export default function GuestQuestion({ onSignUp, initialQuestion, landingMode =
   const limit = MAX_EXCHANGES + grace.extra;
   const taRef = useRef(null);
   const bottomRef = useRef(null);
+  const autoAskedRef = useRef(false);
 
   const liveExchanges = countQuestions(messages);
   const exchangeCount = Math.max(liveExchanges, storedCount);
@@ -369,6 +384,17 @@ export default function GuestQuestion({ onSignUp, initialQuestion, landingMode =
     // links bought a paid answer per page: 131 in 21 minutes on 1 Dec 2026, and
     // the per-IP limit can't stop a crawler spread over many addresses.
     if (initialQuestion && initialQuestion.trim()) {
+      // Exception: a tap on one of OUR ads/posts (utm_source fb or ig, with a
+      // campaign) answers right away. 26 Dec 2026: 149 ad visits, 1 tap on Ask.
+      // Those links live only in Meta ads and captions, never on crawlable
+      // pages, each carries one fixed question (served from the answer cache
+      // after its first ask), and automation browsers are skipped.
+      if (isAdLanding(initialQuestion)) {
+        if (autoAskedRef.current) return;
+        autoAskedRef.current = true;
+        setTimeout(() => ask(initialQuestion.trim()), 0);
+        return;
+      }
       setInput(initialQuestion.trim());
       setTimeout(() => taRef.current?.focus({ preventScroll: true }), 0);
     }
