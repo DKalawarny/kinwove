@@ -402,6 +402,10 @@ export default function GuestQuestion({ onSignUp, initialQuestion, landingMode =
   }, [initialQuestion]);
 
   useEffect(() => {
+    // Ad landing: bring the question into view once, then let them read the
+    // answer from the top. Following the stream dragged an iPhone reader to
+    // the last paragraph before they had read the first (29 Dec 2026).
+    if (autoAskedRef.current && messages.length > 1 && messages.length <= 2) return;
     bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [messages, busy]);
 
